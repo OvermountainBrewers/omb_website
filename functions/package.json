@@ -11,25 +11,25 @@
     "prestart": "yarn check-auth && yarn build",
     "start": "yarn load-env functions-framework --target=watchDriveChanges --signature-type=http",
     "predeploy": "yarn build",
-    "deploy": "yarn load-env gcloud functions deploy watchDriveChanges --runtime nodejs22 --trigger-http --region us-east1 --entry-point watchDriveChanges --no-allow-unauthenticated --service-account=$(gcloud secrets versions access latest --secret=GOOGLE_CLOUD_SERVICE_ACCOUNT) --set-env-vars NEXT_PUBLIC_SANITY_PROJECT_ID=ilp5p0ny,NEXT_PUBLIC_SANITY_DATASET=production,NEXT_PUBLIC_SANITY_API_VERSION=2024-06-21 --set-secrets=SANITY_API_WRITE_TOKEN=SANITY_API_WRITE_TOKEN:latest,GOOGLE_DRIVE_FOLDER_ID=GOOGLE_DRIVE_FOLDER_ID:latest --timeout=3600",
+    "deploy": "yarn load-env gcloud functions deploy watchDriveChanges --runtime nodejs24 --gen2 --trigger-http --region us-east1 --entry-point watchDriveChanges --no-allow-unauthenticated --service-account=$(gcloud secrets versions access latest --secret=GOOGLE_CLOUD_SERVICE_ACCOUNT) --set-env-vars NEXT_PUBLIC_SANITY_PROJECT_ID=ilp5p0ny,NEXT_PUBLIC_SANITY_DATASET=production,NEXT_PUBLIC_SANITY_API_VERSION=2024-06-21 --set-secrets=SANITY_API_WRITE_TOKEN=SANITY_API_WRITE_TOKEN:latest,GOOGLE_DRIVE_FOLDER_ID=GOOGLE_DRIVE_FOLDER_ID:latest --timeout=3600",
     "postdeploy": "rm -rf lib",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@google-cloud/functions-framework": "^5.0.5",
-    "@google-cloud/storage": "^8.4.0",
-    "@sanity/client": "^8.9.0",
+    "@google-cloud/storage": "^9.1.0",
+    "@sanity/client": "^8.18.0",
     "env-cmd": "^11.0.0",
-    "googleapis": "^185.0.0",
-    "sharp": "^0.35.5"
+    "googleapis": "^191.0.0",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
-    "@types/node": "^22",
-    "typescript": "~6.0.3"
+    "@types/node": "^24",
+    "typescript": "~7.1.2"
   },
   "engines": {
-    "node": "22"
+    "node": "24"
   },
   "type": "module"
 }

@@ -1,9 +1,8 @@
-import { google } from "googleapis";
 import type { drive_v3 } from "googleapis";
 import { Storage } from "@google-cloud/storage";
 import * as functions from "@google-cloud/functions-framework";
 import { processNewImage } from "./importDrivePhotos.js";
-import { createClient } from "@sanity/client";
+import { createDriveClient, sanityClient as client } from "./clients.js";
 import { Request, Response } from "express";
 
 const FOLDER_ID = process.env.GOOGLE_DRIVE_FOLDER_ID!;
@@ -12,14 +11,6 @@ const TOKEN_FILE = "drive-sync-token.txt";
 
 const storage = new Storage();
 const bucket = storage.bucket(BUCKET_NAME);
-
-const client = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET!,
-  useCdn: false,
-  apiVersion: process.env.NEXT_PUBLIC_SANITY_API_VERSION!,
-  token: process.env.SANITY_API_WRITE_TOKEN!,
-});
 
 async function reindexFolder(folderId: string, folderName: string) {
   const query = `*[_type == "galleryImage" && sourceFolder == $folderId] | order(date asc)`;
@@ -87,14 +78,7 @@ async function storePageToken(token: string): Promise<void> {
 
 // Register the HTTP function with the Functions Framework
 functions.http("watchDriveChanges", async (req: Request, res: Response) => {
-  const auth = new google.auth.GoogleAuth({
-    scopes: ["https://www.googleapis.com/auth/drive.readonly"],
-  });
-
-  const drive = google.drive({
-    version: "v3",
-    auth: (await auth.getClient()) as any,
-  }) as drive_v3.Drive;
+  const drive = createDriveClient();
 
   try {
     // Get token from storage or start fresh
