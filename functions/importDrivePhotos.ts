@@ -1,18 +1,9 @@
-import { google } from "googleapis";
 import type { drive_v3 } from "googleapis";
-import { createClient } from "@sanity/client";
 import sharp from "sharp";
+import { createDriveClient, sanityClient as client } from "./clients.js";
 import { pathToFileURL } from "node:url";
 
 const FOLDER_ID = process.env.GOOGLE_DRIVE_FOLDER_ID!;
-
-const client = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET!,
-  useCdn: false,
-  apiVersion: process.env.NEXT_PUBLIC_SANITY_API_VERSION!,
-  token: process.env.SANITY_API_WRITE_TOKEN!,
-});
 
 async function listAllFolders(drive: drive_v3.Drive, folderId: string) {
   const folders: drive_v3.Schema$File[] = [];
@@ -171,14 +162,7 @@ async function processFolder(
 
 async function importPhotosFromDrive() {
   try {
-    const auth = new google.auth.GoogleAuth({
-      scopes: ["https://www.googleapis.com/auth/drive.readonly"],
-    });
-
-    const drive = google.drive({
-      version: "v3",
-      auth: (await auth.getClient()) as any,
-    }) as drive_v3.Drive;
+    const drive = createDriveClient();
 
     const folders = await listAllFolders(drive, FOLDER_ID);
     console.log(`Found ${folders.length} folders to process`);
