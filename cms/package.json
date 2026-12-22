@@ -20,26 +20,27 @@
     "sanity"
   ],
   "dependencies": {
-    "@sanity/icons": "^5.2.3",
-    "@sanity/ui": "^4.4.0",
-    "@sanity/vision": "^6.18.0",
+    "@sanity/icons": "^5.4.1",
+    "@sanity/ui": "^4.4.17",
+    "@sanity/vision": "^7.1.0",
     "date-fns": "^4.4.0",
     "env-cmd": "^11.0.0",
     "pluralize": "^8.0.0",
-    "react": "^19.2.3",
-    "react-dom": "^19.2.3",
-    "sanity": "^6.18.0",
-    "styled-components": "^6.5.3"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.1.0",
+    "styled-components": "^6.7.0"
   },
   "devDependencies": {
     "@sanity/eslint-config-studio": "^7.0.0",
-    "@types/node": "^24",
+    "@types/node": "^26",
     "@types/pluralize": "^0.0.33",
-    "@types/react": "^19",
-    "eslint": "^10",
-    "eslint-config-prettier": "^10.1.8",
-    "prettier": "^3.9.10",
-    "typescript": "~6.0.3"
+    "@types/react": "^19.3.4",
+    "@typescript/native": "npm:typescript@^7.1.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "prettier": {
     "semi": false,
@@ -48,6 +49,6 @@
     "singleQuote": true
   },
   "engines": {
-    "node": "24.x"
+    "node": "26.x"
   }
 }
