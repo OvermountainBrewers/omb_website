@@ -1,8 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { Suspense } from "react";
-import { Loader2 } from "lucide-react";
 import { ImageBuilderResponse } from "@/lib/get_sanity_image";
 import { cn } from "@/lib/utils";
 
