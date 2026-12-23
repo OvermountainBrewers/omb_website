@@ -23,17 +23,6 @@
       animation-range: entry 50% cover calc(35% + var(--story-index, 0) * 6%);
     }
 
-    .story-glass-foam {
-      animation: story-pour linear both;
-      animation-timeline: view();
-      animation-range: entry calc(40% + var(--story-index, 0) * 12%) cover
-        calc(40% + var(--story-index, 0) * 4%);
-    }
-
-    .story-glass-foam {
-      animation-name: story-pour, story-fade-in;
-    }
-
     /* Brew steps: the line fills down the timeline, and each step rises in. */
     .story-steps-fill {
       animation: story-grow-down linear both;
@@ -66,15 +55,6 @@
 @keyframes story-pour {
   from {
     transform: translateY(86px);
-  }
-}
-
-@keyframes story-fade-in {
-  from {
-    opacity: 0;
-  }
-  30% {
-    opacity: 0;
   }
 }
 
