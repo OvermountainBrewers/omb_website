@@ -28,7 +28,7 @@ Photos the club puts in the shared Google Drive folder appear in the website's [
 2. Make a folder for the event inside it, named the way the event should read on the site (for example `Oktoberfest 2026`).
 3. Put the photos in that folder.
 
-They show up in the gallery within about an hour. Photos are titled "Oktoberfest 2026 - Photo 1", "- Photo 2" and so on, by the date they were added. You can change a title or alt text in the CMS and the sync will leave it alone. Renaming the Drive folder renames the event, moving a photo to another event folder moves it on the site, and deleting a photo from Drive removes it from the gallery.
+They show up in the gallery within about an hour. Photos are titled "Oktoberfest 2026 - Photo 1", "- Photo 2" and so on, by the date they were added. You can change a title or alt text in the CMS and the sync will leave it alone. Renaming the Drive folder renames the event, moving a photo to another event folder moves it on the site, and deleting a photo from Drive removes it from the gallery. To take a photo down, delete it in Drive: one deleted only in the CMS comes back on the next run.
 
 Each picture is added once per event folder: an exact copy of a photo already there is skipped, and so is a camera raw (such as a `.CR2`) when a JPEG of the same name is in the folder. iPhone (HEIC) photos and camera raws without a JPEG are converted by Google Drive.
 
