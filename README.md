@@ -212,6 +212,26 @@ Requires Node.js 26.
 
 The site will be available at `http://localhost:3000`
 
+#### How publishing reaches the site
+
+Pages cache their Sanity data for one hour. A Sanity GROQ webhook refreshes them as soon as something is
+published, through [`site/app/api/revalidate/route.ts`](./site/app/api/revalidate/route.ts). The webhook is set up in
+Sanity's project settings under **API > Webhooks**:
+
+- **URL**: `https://overmountainbrewers.com/api/revalidate` (method `POST`)
+- **Dataset**: `production`
+- **Trigger on**: create, update and delete
+- **Projection**: `{_type}`
+- **Secret**: the same value as the site's `SANITY_REVALIDATE_SECRET` environment variable on Vercel. Sanity signs each
+  call with it and the route rejects any call whose signature does not match (401).
+
+The route clears the cache tag that equals the document's `_type`. Every query in
+[`site/lib/sanity/sanity.endpoints.ts`](./site/lib/sanity/sanity.endpoints.ts) is tagged with every document type it
+reads, including documents it follows through a reference (for example, posts also carry `member` for their author). When
+you add a query or a `->`, add the matching tag there.
+
+If a webhook call is missed or fails, the page refreshes on its own once its one-hour cache runs out.
+
 ### Sanity CMS
 
 The CMS is built using Sanity Studio v7 and provides a structured content management system for the website.
