@@ -1,5 +1,6 @@
 import {SchemaTypeDefinition} from 'sanity'
 import {aboutType} from './about'
+import {storyBlockTypes} from './blocks'
 import {brewType} from './brew'
 import {eventType} from './event'
 import {galleryImageType} from './galleryImage'
@@ -43,4 +44,5 @@ export const schemaTypes: GroupDefinition<SchemaTypeDefinition>[] = [
   meetingMinutesType,
   memberType,
   postType,
+  ...storyBlockTypes,
 ]

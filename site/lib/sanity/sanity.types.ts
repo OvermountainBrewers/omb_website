@@ -112,3 +112,64 @@ export interface SanityGalleryImage {
   // sourceFolder: string;
   // sourceFileId: string;
 }
+
+// Story blocks: rich objects an editor can drop into a post's content.
+// Every field is optional here because drafts can hold half-filled blocks;
+// the components in components/blocks decide what to do with missing data.
+
+export type SanityBeerColor =
+  "pale" | "gold" | "amber" | "copper" | "brown" | "black";
+
+export interface SanityBeer {
+  _key: string;
+  _type: "beer";
+  name?: string;
+  color?: SanityBeerColor;
+  note?: string;
+  upNext?: boolean;
+}
+
+export interface SanityBeerFlight {
+  _key: string;
+  _type: "beerFlight";
+  title?: string;
+  beers?: SanityBeer[];
+}
+
+export interface SanityBrewStep {
+  _key: string;
+  _type: "brewStep";
+  title?: string;
+  description?: string;
+  mishap?: boolean;
+}
+
+export interface SanityBrewSteps {
+  _key: string;
+  _type: "brewSteps";
+  title?: string;
+  steps?: SanityBrewStep[];
+}
+
+export interface SanityBrewReading {
+  _key: string;
+  _type: "brewReading";
+  label?: string;
+  unit?: string;
+  /** 0 to 3; the site defaults to 1. */
+  decimals?: number;
+  targetMin?: number;
+  targetMax?: number;
+  actualMin?: number;
+  actualMax?: number;
+  /** Not measured: labelled "Likely" instead of "Actual". */
+  estimated?: boolean;
+}
+
+export interface SanityBrewReadings {
+  _key: string;
+  _type: "brewReadings";
+  title?: string;
+  note?: string;
+  readings?: SanityBrewReading[];
+}

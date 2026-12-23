@@ -230,6 +230,7 @@ The CMS is built using Sanity Studio v7 and provides a structured content manage
 cms/
 ├── schemaTypes/ # Content type definitions
 │ ├── about.ts # About page schema
+│ ├── blocks/ # Story blocks editors can drop into a post
 │ ├── brew.ts # Brewing activity schema
 │ ├── event.ts # Event schema
 │ ├── galleryImage.ts # Gallery image schema
@@ -252,7 +253,12 @@ cms/
 - **Link**: External resource links
 - **Meeting Minutes**: Notes from club meetings
 - **Member**: Club member profiles
-- **Post**: Blog posts with rich text content
+- **Post**: Blog posts with rich text content and story blocks:
+  - **Beer flight**: a row of glasses, each filled to the beer's colour; "Up next" beers show as empty glasses
+  - **Brew steps**: a numbered timeline of the brew day, with mishaps highlighted
+  - **Target vs actual**: each reading's target and measured (or likely) value, on a scale
+
+  Each story block is a schema in `cms/schemaTypes/blocks` and a component in `site/components/blocks`, registered in that folder's `index`. `StyledText` renders them.
 - **Resource**: Downloadable resources and files
 
 #### Development

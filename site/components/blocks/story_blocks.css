@@ -1,0 +1,104 @@
+/*
+ * Motion for story blocks. It is CSS only: scroll-driven animations, which
+ * play as each block scrolls into view.
+ *
+ * The markup's own styles are the final state. Everything here sits behind
+ * both a support check and the reduced-motion preference, so a browser
+ * without scroll timelines, or a reader who asked for less motion, sees
+ * finished blocks: full glasses, a filled timeline and markers in place.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Beer flight: each glass fills from the bottom, finishing one after
+       another. The timeline belongs to the <svg>, since its <g> children
+       have no CSS box to track. */
+    .story-glass {
+      view-timeline: --story-glass block;
+    }
+
+    .story-glass-beer,
+    .story-glass-foam {
+      animation: story-pour ease-out both;
+      animation-timeline: --story-glass;
+      animation-range: entry 50% cover calc(35% + var(--story-index, 0) * 6%);
+    }
+
+    .story-glass-foam {
+      animation: story-pour linear both;
+      animation-timeline: view();
+      animation-range: entry calc(40% + var(--story-index, 0) * 12%) cover
+        calc(40% + var(--story-index, 0) * 4%);
+    }
+
+    .story-glass-foam {
+      animation-name: story-pour, story-fade-in;
+    }
+
+    /* Brew steps: the line fills down the timeline, and each step rises in. */
+    .story-steps-fill {
+      animation: story-grow-down linear both;
+      animation-timeline: view();
+      animation-range: cover 10% cover 60%;
+    }
+
+    .story-step {
+      animation: story-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+
+    /* Target vs actual: markers slide in from the left of the scale. */
+    .story-reading-marker {
+      animation: story-slide-in ease-out both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
+    }
+
+    .story-reading-band {
+      animation: story-grow-right ease-out both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
+    }
+  }
+}
+
+/* Glass contents start below the glass (clipped away) and rise into place. */
+@keyframes story-pour {
+  from {
+    transform: translateY(86px);
+  }
+}
+
+@keyframes story-fade-in {
+  from {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0;
+  }
+}
+
+@keyframes story-grow-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes story-grow-right {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes story-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes story-slide-in {
+  from {
+    left: 0%;
+  }
+}
