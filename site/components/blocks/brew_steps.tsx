@@ -25,7 +25,8 @@ export function BrewSteps({ value }: { value: SanityBrewSteps }) {
             return (
               <li
                 key={step._key ?? index}
-                className="story-step relative flex gap-4"
+                // The last step covers the track below its number, so the line ends there.
+                className="story-step relative flex gap-4 last:before:absolute last:before:top-4 last:before:bottom-0 last:before:left-0 last:before:w-8 last:before:bg-slate-800"
               >
                 <span
                   aria-hidden="true"
