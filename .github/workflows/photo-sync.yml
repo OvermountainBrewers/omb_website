@@ -1,0 +1,35 @@
+# Runs the Drive → gallery photo sync every hour. The site's own Vercel cron
+# (site/vercel.json) runs it once a day as a backstop: GitHub switches this
+# schedule off after 60 days without activity in the repo.
+name: Photo sync
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: photo-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call the sync route
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          # No -L: the host answers directly, and following a redirect could
+          # drop the Authorization header. A redirect fails this step instead.
+          status=$(curl --silent --show-error --max-time 320 \
+            --output response.json --write-out '%{http_code}' \
+            --header "Authorization: Bearer ${CRON_SECRET}" \
+            https://overmountainbrewers.com/api/cron/photo-sync)
+          cat response.json
+          echo
+          echo "HTTP ${status}"
+          case "$status" in 2??) ;; *) exit 1 ;; esac

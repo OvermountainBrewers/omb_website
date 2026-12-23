@@ -1,6 +1,6 @@
 # OMB Website
 
-This repo is a monorepo for the NextJs website, Sanity CMS, and the Google Drive > Sanity Photo Sync Google Cloud Run function.
+This repo is a monorepo for the NextJs website, which also runs the Google Drive > Sanity photo sync, and the Sanity CMS.
 
 ## Website
 
@@ -18,123 +18,84 @@ It is located in the [`cms`](./cms) directory and deployed to Vercel the same wa
 
 Prod URL: https://cms.overmountainbrewers.com
 
-## Google Cloud Run Function
+## Photo sync
 
-The photo sync copies photos from Google Drive to the Sanity CMS. Google Cloud Scheduler runs it once a day at 10:00 PM Eastern Time.
+Photos the club puts in the shared Google Drive folder appear in the website's [gallery](https://overmountainbrewers.com/gallery) on their own.
 
-It is located in the [`functions`](./functions) directory and deployed to Google Cloud Run as `watchDriveChanges` (project `omb-photo-sync`, region `us-east1`).
+### Adding photos
 
-### Development Setup
+1. Open the club's shared photo folder in Google Drive.
+2. Make a folder for the event inside it, named the way the event should read on the site (for example `Oktoberfest 2026`).
+3. Put the photos in that folder.
 
-Requires Node.js 24.
+They show up in the gallery within about an hour. Photos are titled "Oktoberfest 2026 - Photo 1", "- Photo 2" and so on, by the date they were added. You can change a title or alt text in the CMS and the sync will leave it alone. Renaming the Drive folder renames the event, moving a photo to another event folder moves it on the site, and deleting a photo from Drive removes it from the gallery.
 
-1. Install dependencies:
+Each picture is added once per event folder: an exact copy of a photo already there is skipped, and so is a camera raw (such as a `.CR2`) when a JPEG of the same name is in the folder. iPhone (HEIC) photos and camera raws without a JPEG are converted by Google Drive.
 
-   ```bash
-   cd functions
-   yarn install
-   ```
+Photos added to the root folder itself, outside an event folder, are not synced. Gallery images added by hand in the CMS are never touched.
 
-2. Set up environment variables in the repo root, if you haven't already:
+### How it works
 
-   ```bash
-   cp .env.local.example .env.local
-   ```
+[`site/app/api/cron/photo-sync/route.ts`](./site/app/api/cron/photo-sync/route.ts) runs the code in [`site/lib/photo_sync`](./site/lib/photo_sync). Each run lists every event folder and every photo in Drive, compares that with every synced gallery image in Sanity, and adds, removes or renames the difference. It keeps no state between runs, so a run that fails or stops early is simply caught up by the next one, and two runs at once do not create duplicates.
 
-3. Build and run the function locally:
+A run stops starting new photos after about four minutes and reports how many are left; the next run continues. If Drive cannot be read at all, or comes back with no event folders, the run stops before changing anything and answers with an error. A gallery image is only removed after Drive confirms its file is gone (deleted, in the trash, or moved out of the event folders).
 
-   ```bash
-   yarn start
-   ```
+The site's Sanity webhook (see "How publishing reaches the site" below) refreshes /gallery after each change.
 
-   Running it locally with real credentials writes to the production CMS.
+### Schedules
 
-### Deployment
+- **GitHub Actions**, every hour at 17 minutes past: [`.github/workflows/photo-sync.yml`](./.github/workflows/photo-sync.yml). GitHub switches scheduled workflows off after 60 days without any activity in the repo; re-enable it from the repo's **Actions** tab.
+- **Vercel cron**, once a day at 02:00 UTC: [`site/vercel.json`](./site/vercel.json). The Hobby plan allows one run a day. It is the backstop if the GitHub schedule has been switched off.
 
-The function reads its secrets from Google Secret Manager and runs as a custom service account.
+### Running it by hand
 
-1. Create the required secrets:
+From GitHub: **Actions > Photo sync > Run workflow**. The log shows the result.
 
-   ```bash
-   gcloud secrets create SANITY_API_WRITE_TOKEN --replication-policy="automatic" --project=omb-photo-sync
-   gcloud secrets create GOOGLE_DRIVE_FOLDER_ID --replication-policy="automatic" --project=omb-photo-sync
-   # The service account's email address, read by `yarn deploy`
-   gcloud secrets create GOOGLE_CLOUD_SERVICE_ACCOUNT --replication-policy="automatic" --project=omb-photo-sync
-
-   # Add a value to each one
-   printf "the-value" | gcloud secrets versions add SECRET_NAME --data-file=- --project=omb-photo-sync
-   ```
-
-2. Give the service account access to the secrets:
-
-   ```bash
-   gcloud projects add-iam-policy-binding omb-photo-sync \
-     --member="serviceAccount:photo-sync-function@omb-photo-sync.iam.gserviceaccount.com" \
-     --role="roles/secretmanager.secretAccessor"
-   ```
-
-   It also needs read access to the photo folder (share the folder with its email address in Google Drive), and read and write access to the `omb-photo-sync-drive-tokens` storage bucket, where the function keeps its place between runs.
-
-3. Deploy the function. The script uses your active `gcloud` project, so set it for the command:
-
-   ```bash
-   cd functions
-   CLOUDSDK_CORE_PROJECT=omb-photo-sync yarn deploy
-   ```
-
-   The script deploys a 2nd gen function on Node.js 24. If the existing function is 1st gen, it has to be migrated first, which changes its URL.
-
-4. Set up Cloud Scheduler (first time only):
-
-   ```bash
-   gcloud scheduler jobs create http photo-sync-job \
-     --project=omb-photo-sync \
-     --location=us-east1 \
-     --schedule="0 22 * * *" \
-     --uri="YOUR_FUNCTION_URL" \
-     --oidc-service-account-email="photo-sync-function@omb-photo-sync.iam.gserviceaccount.com" \
-     --time-zone="America/New_York"
-   ```
-
-### Command Reference
-
-#### List all service accounts in the project
+From a terminal, with the `CRON_SECRET` value from Vercel:
 
 ```bash
-gcloud iam service-accounts list --project=omb-photo-sync
+# See what it would do, without changing anything
+curl -H "Authorization: Bearer $CRON_SECRET" "https://overmountainbrewers.com/api/cron/photo-sync?dryRun=1"
+
+# Run it
+curl -H "Authorization: Bearer $CRON_SECRET" https://overmountainbrewers.com/api/cron/photo-sync
 ```
 
-#### List all Cloud Functions in us-east1
+The answer is JSON with counts per event: photos to import, imported, failed, skipped copies and skipped raws, plus how many were removed, renamed or are left for the next run. It never contains file IDs or secrets, because the GitHub log is public. Failed photos are listed by event and file name in the Vercel function logs.
 
-```bash
-gcloud functions list --regions=us-east1 --project=omb-photo-sync
-```
+The sync only works on the production deployment: Google accepts only production's identity (see below). Running it locally cannot reach Drive.
 
-#### Show details about the function
+### Google and Vercel setup
 
-```bash
-gcloud functions describe watchDriveChanges --region=us-east1 --project=omb-photo-sync
-```
+There is no Google key to store or rotate. Vercel gives the production function an OIDC token, and Google's Workload Identity Federation exchanges it for a short-lived, read-only Drive token for a service account, following [Vercel's guide](https://vercel.com/docs/oidc/gcp). Google Cloud's free tier covers this; the project needs no billing.
 
-#### List IAM policies for the service account
+In the club's Google Cloud project, following Vercel's guide:
 
-```bash
-gcloud iam service-accounts get-iam-policy photo-sync-function@omb-photo-sync.iam.gserviceaccount.com --project=omb-photo-sync
-```
+1. Enable the **Google Drive API**, plus the **IAM Service Account Credentials API** and **Security Token Service API** that federation uses.
+2. Create a service account. It needs no project roles.
+3. Share the photo folder in Google Drive with the service account's email address, as a **Viewer**.
+4. Create a workload identity pool and an OIDC provider in it (both are called `vercel`), with issuer URL `https://oidc.vercel.com/overmountain-brewers-projects`, allowed audience `https://vercel.com/overmountain-brewers-projects`, and the mapping `google.subject` = `assertion.sub`.
+5. On the service account, grant the **Workload Identity User** role to the production deployment of the site only, as the principal
+   `principal://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/vercel/subject/owner:overmountain-brewers-projects:project:omb-website:environment:production`.
 
-#### List roles granted to the service account
+The code uses the "allowed audiences" variant of the guide, so it passes no custom audience. In Vercel, set these production environment variables:
 
-```bash
-gcloud projects get-iam-policy omb-photo-sync \
-  --flatten="bindings[].members" \
-  --format='table(bindings.role)' \
-  --filter="bindings.members:photo-sync-function@omb-photo-sync.iam.gserviceaccount.com"
-```
+| Variable | Value |
+| --- | --- |
+| `GCP_PROJECT_NUMBER` | The Google Cloud project's number (not its ID) |
+| `GCP_SERVICE_ACCOUNT_EMAIL` | The service account's email address |
+| `GCP_WORKLOAD_IDENTITY_POOL_ID` | `vercel` |
+| `GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID` | `vercel` |
+| `GOOGLE_DRIVE_FOLDER_ID` | The shared photo folder's ID, from the end of its Drive URL |
+| `SANITY_API_WRITE_TOKEN` | A Sanity API token with Editor rights |
+| `CRON_SECRET` | A long random string. Vercel's cron sends it automatically |
 
-### Security Notes
+Add the same `CRON_SECRET` as a GitHub Actions repository secret, for the hourly workflow.
+
+### Security notes
 
 - Never commit credentials or environment files. `.env*` files are gitignored, except the examples.
-- In production, use Secret Manager and IAM roles.
+- The sync route answers 401 without the right `CRON_SECRET`, and 500 if it is not set.
 
 ## Deep Dives
 
@@ -159,7 +120,7 @@ site/
 │ ├── page.tsx # Home page
 │ ├── about/
 │ ├── activities/
-│ ├── api/ # Contact form and cache revalidation
+│ ├── api/ # Contact form, cache revalidation and the photo sync cron
 │ ├── contact/
 │ ├── gallery/
 │ ├── learn/
@@ -209,6 +170,12 @@ Requires Node.js 26.
    ```
 
    You can also use the built in configurations for VSCode in the debug panel.
+
+4. Run the tests (Node's built-in test runner, no network):
+
+   ```bash
+   yarn test
+   ```
 
 The site will be available at `http://localhost:3000`
 
