@@ -71,6 +71,25 @@ export function getClient(preview?: { token: string }): SanityClient {
   return client;
 }
 
+/// Cache tags for each query: the `_type` of EVERY document the query reads,
+/// including documents it reaches through `->` (see sanity.queries.ts). The
+/// revalidate route invalidates the tag equal to a published document's
+/// `_type`, so a type missing here leaves that page stale for up to an hour.
+/// - `author->` and `brewer->` reference `member` only (cms/schemaTypes).
+/// - `asset->metadata` reads `sanity.imageAsset`; `file.asset->url` reads
+///   `sanity.fileAsset`.
+const TAGS = {
+  about: ["about"],
+  members: ["member", "sanity.imageAsset"],
+  meetingMinutes: ["meetingMinutes", "member", "sanity.imageAsset"],
+  posts: ["post", "member", "sanity.imageAsset"],
+  events: ["event"],
+  brews: ["brew", "member"],
+  activities: ["brew", "event", "member"],
+  resources: ["link", "resource", "sanity.fileAsset"],
+  galleryImages: ["galleryImage", "sanity.imageAsset"],
+} satisfies Record<string, string[]>;
+
 const DEFAULT_PARAMS = {} as QueryParams;
 const DEFAULT_TAGS = [] as string[];
 
@@ -106,7 +125,7 @@ export async function clientFetch<QueryResponse>({
 export async function getAbout(): Promise<SanityAbout> {
   const abouts = await clientFetch<SanityAbout[]>({
     query: aboutQuery,
-    tags: ["about"],
+    tags: TAGS.about,
   }).catch((err) => console.error(err));
 
   return abouts && abouts.length ? abouts[0] : { body: [] };
@@ -132,7 +151,7 @@ function getMemberFromSanityMember(member: SanityMember): Member {
 export async function getAllMembers(): Promise<Member[]> {
   const members = await clientFetch<SanityMember[]>({
     query: membersQuery,
-    tags: ["member"],
+    tags: TAGS.members,
   }).catch((err) => console.error(err));
 
   const processedMembers: Member[] | undefined = members?.map((member) =>
@@ -173,7 +192,7 @@ function getMeetingMinutesFromSanityMeetingMinutes(
 export async function getMeetingMinutes(): Promise<MeetingMinutes[]> {
   const meetingMinutes = await clientFetch<SanityMeetingMinutes[]>({
     query: meetingMinutesQuery,
-    tags: ["meetingMinutes"],
+    tags: TAGS.meetingMinutes,
   }).catch((err) => console.error(err));
 
   const processedMeetingMinutes: MeetingMinutes[] | undefined =
@@ -252,7 +271,7 @@ export async function getPostSlugs() {
 export async function getPosts(): Promise<Post[]> {
   const posts = await clientFetch<SanityPost[]>({
     query: postsQuery,
-    tags: ["post"],
+    tags: TAGS.posts,
   }).catch((err) => console.error(err));
 
   const processedPosts: Post[] | undefined = posts?.map(getPostFromSanityPost);
@@ -264,7 +283,7 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
   const post = await clientFetch<SanityPost | null>({
     query: postBySlugQuery,
     params: { slug },
-    tags: ["post"],
+    tags: TAGS.posts,
   }).catch((err) => console.error(err));
 
   const processedPost = post ? getPostFromSanityPost(post) : null;
@@ -288,7 +307,7 @@ export async function getMeetingMinutesBySlug(
   const meetingMinutes = await clientFetch<SanityMeetingMinutes | null>({
     query: meetingMinutesBySlugQuery,
     params: { slug },
-    tags: ["meetingMinutes"],
+    tags: TAGS.meetingMinutes,
   }).catch((err) => console.error(err));
 
   const processedMeetingMinutes = meetingMinutes
@@ -301,7 +320,7 @@ export async function getMeetingMinutesBySlug(
 export async function getEvents(): Promise<SanityEvent[]> {
   const events = await clientFetch<SanityEvent[]>({
     query: eventsQuery,
-    tags: ["event"],
+    tags: TAGS.events,
   }).catch((err) => console.error(err));
 
   return events || [];
@@ -314,7 +333,7 @@ export interface Brew extends Omit<SanityBrew, "brewer"> {
 export async function getAllBrews(): Promise<Brew[]> {
   const brews = await clientFetch<SanityBrew[]>({
     query: brewsQuery,
-    tags: ["brew"],
+    tags: TAGS.brews,
   }).catch((err) => console.error(err));
 
   const processedBrews: Brew[] | undefined = brews?.map((brew) => ({
@@ -333,7 +352,7 @@ interface Activities {
 export async function getActivities(): Promise<Activities | void> {
   const activities = await clientFetch<Activities>({
     query: activitiesQuery,
-    tags: ["brew", "event"],
+    tags: TAGS.activities,
   }).catch((err) => console.error(err));
 
   return activities;
@@ -354,7 +373,7 @@ interface Resources {
 export async function getResources(): Promise<Resources | void> {
   const resources = await clientFetch<Resources>({
     query: allResourcesQuery,
-    tags: ["link", "resource"],
+    tags: TAGS.resources,
   }).catch((err) => console.error(err));
 
   return resources;
@@ -367,7 +386,7 @@ export interface GalleryImage extends Omit<SanityGalleryImage, "image"> {
 export async function getGalleryImages(): Promise<GalleryImage[]> {
   const galleryImages = await clientFetch<SanityGalleryImage[]>({
     query: galleryImagesQuery,
-    tags: ["galleryImage"],
+    tags: TAGS.galleryImages,
   }).catch((err) => console.error(err));
 
   const processedGalleryImages = galleryImages?.map((galleryImage) => ({
