@@ -4,6 +4,7 @@ import {
   PortableTextBlock,
   PortableTextMarkComponentProps,
 } from "next-sanity";
+import { storyBlocks } from "@/components/blocks";
 
 interface LinkValue {
   _type: "link";
@@ -22,6 +23,7 @@ export default async function StyledText({
       value={value}
       components={{
         types: {
+          ...storyBlocks,
           image: ({ value }) => imageBuilder?.(value),
         },
         block: {
