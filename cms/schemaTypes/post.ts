@@ -2,6 +2,7 @@ import {BookIcon as icon} from '@sanity/icons/Book'
 import {format, parseISO} from 'date-fns'
 import {defineField, defineType} from 'sanity'
 
+import {storyBlockTypes} from './blocks'
 import {memberType} from './member'
 import {required} from '../validations'
 
@@ -66,6 +67,7 @@ export const postType = defineType({
             },
           ],
         },
+        ...storyBlockTypes.map((block) => ({type: block.name})),
       ],
     }),
     defineField({
