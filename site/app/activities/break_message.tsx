@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+
 /// What the club is probably up to when there is nothing to show. Picked by a
 /// stable key, not at random: this renders on a prerendered page, so a random
 /// pick would differ between server and browser (a hydration mismatch).
@@ -24,8 +26,26 @@ const breakMessages = [
   "Building the perfect brew station (v3.0)",
 ];
 
-export function breakMessageFor(key: string): string {
+function breakMessageFor(key: string): string {
   let hash = 0;
   for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return breakMessages[hash % breakMessages.length];
+}
+
+/** A wry line about what the club is up to instead, for an empty spot. */
+export function BreakMessage({
+  id,
+  className,
+}: {
+  id: string;
+  className?: string;
+}) {
+  return (
+    <p className={cn("max-w-md text-lg text-muted-foreground", className)}>
+      <span className="text-foreground/70">
+        Meanwhile, we&apos;re probably:{" "}
+      </span>
+      <span className="italic text-foreground">{breakMessageFor(id)}.</span>
+    </p>
+  );
 }

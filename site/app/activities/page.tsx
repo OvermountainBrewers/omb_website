@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/page_header";
+import { containerStyle } from "@/components/section";
+import { cn } from "@/lib/utils";
 import { getActivityPlan } from "@/lib/sanity/sanity.endpoints";
-import { ActivityBoard } from "./activity_board";
+import { ComingUp } from "./coming_up";
+import { PastLog } from "./past_log";
 
 export const metadata: Metadata = {
   title: {
@@ -19,7 +22,15 @@ export default async function Page() {
         title="Activities"
         intro="What's coming up at the club, and a log of what we've done: meetings, events and the beers members have brewed."
       />
-      <ActivityBoard plan={plan} />
+      <div
+        className={cn(
+          containerStyle,
+          "space-y-24 pb-24 pt-8 md:space-y-32 md:pb-32 md:pt-12",
+        )}
+      >
+        <ComingUp plan={plan} />
+        <PastLog past={plan.past} />
+      </div>
     </main>
   );
 }

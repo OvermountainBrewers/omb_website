@@ -3,14 +3,118 @@ import type { SanityBrew } from "@/lib/sanity/sanity.types";
 import { cn } from "@/lib/utils";
 import { Linkified } from "./linkified";
 
-/// A brew's stages in the order they happen, each with the beer colour it
-/// is poured in on the strip: paler early, darker as it nears done.
-const stages = [
-  { key: "yeastPrepDate", label: "Yeast prep", color: "bg-beer-pale" },
-  { key: "brewDate", label: "Brew day", color: "bg-beer-gold" },
-  { key: "conditioningDate", label: "Conditioning", color: "bg-beer-amber" },
-  { key: "endDate", label: "Done", color: "bg-beer-copper" },
+/// The dates a brew can have, in the order they happen. The time from one to
+/// the next is drawn as a span in the beer colour of where it starts: paler
+/// early, darker as the beer nears done. "Done" only ends a span.
+const marks = [
+  {
+    key: "yeastPrepDate",
+    label: "Yeast prep",
+    bar: "bg-beer-pale",
+    edge: "border-beer-pale",
+  },
+  {
+    key: "brewDate",
+    label: "Brew day",
+    bar: "bg-beer-gold",
+    edge: "border-beer-gold",
+  },
+  {
+    key: "conditioningDate",
+    label: "Conditioning",
+    bar: "bg-beer-amber",
+    edge: "border-beer-amber",
+  },
+  { key: "endDate", label: "Done", bar: "", edge: "" },
 ] as const;
+
+type Mark = (typeof marks)[number] & { at: string };
+
+const DAY = 24 * 60 * 60 * 1000;
+
+function daysBetween(from: string, to: string): string {
+  const days = Math.round((Date.parse(to) - Date.parse(from)) / DAY);
+  return days === 1 ? "1 day" : `${days} days`;
+}
+
+/**
+ * The brew's dates as spans between them: one row of bars from sm, a short
+ * vertical list on phones. The label and date of each mark are written out,
+ * so the colour is never the only sign of which stage is which.
+ */
+function Stages({ brew }: { brew: SanityBrew }) {
+  const dated: Mark[] = marks.flatMap((mark) => {
+    const at = brew.brewDates?.[mark.key];
+    return at ? [{ ...mark, at }] : [];
+  });
+  if (dated.length === 0) return null;
+  if (dated.length === 1) {
+    return (
+      <div className="mt-8">
+        <MarkLabel mark={dated[0]} />
+      </div>
+    );
+  }
+
+  const spans = dated.slice(1).map((to, index) => ({ from: dated[index], to }));
+  const end = dated[dated.length - 1];
+
+  return (
+    <ol
+      aria-label="Brew dates"
+      className="mt-8 sm:grid sm:auto-cols-fr sm:grid-flow-col sm:gap-x-1"
+    >
+      {spans.map(({ from, to }, index) => {
+        const last = index === spans.length - 1;
+        return (
+          <li
+            key={from.key}
+            className={cn(
+              "border-l-4 pb-5 pl-4 sm:border-l-0 sm:pb-0 sm:pl-0",
+              from.edge,
+            )}
+          >
+            <p className="hidden text-center text-xs tabular-nums text-muted-foreground sm:block">
+              {daysBetween(from.at, to.at)}
+            </p>
+            <span
+              aria-hidden="true"
+              className={cn(
+                "mt-1.5 hidden h-2.5 sm:block",
+                from.bar,
+                index === 0 && "rounded-l-full",
+                last && "rounded-r-full",
+              )}
+            />
+            <div className="sm:mt-3 sm:flex sm:justify-between sm:gap-4">
+              <MarkLabel mark={from} />
+              {last && (
+                <MarkLabel mark={end} className="hidden text-right sm:block" />
+              )}
+            </div>
+            <p className="mt-1 text-sm tabular-nums text-muted-foreground sm:hidden">
+              {daysBetween(from.at, to.at)}
+            </p>
+          </li>
+        );
+      })}
+      <li className="pl-5 sm:hidden">
+        <MarkLabel mark={end} />
+      </li>
+    </ol>
+  );
+}
+
+function MarkLabel({ mark, className }: { mark: Mark; className?: string }) {
+  return (
+    <div className={className}>
+      <p className="font-medium text-foreground">{mark.label}</p>
+      <p className="text-sm text-muted-foreground">
+        <time dateTime={mark.at}>{formatEasternDate(mark.at)}</time>
+      </p>
+    </div>
+  );
+}
 
 export function brewTitle(brew: SanityBrew): string {
   if (brew.name) return brew.name;
@@ -20,10 +124,6 @@ export function brewTitle(brew: SanityBrew): string {
 
 /** A brew as a recipe sheet: what it is, when, what went in, and with what. */
 export function BrewSheet({ brew }: { brew: SanityBrew }) {
-  const dated = stages.flatMap((stage) => {
-    const at = brew.brewDates?.[stage.key];
-    return at ? [{ ...stage, at }] : [];
-  });
   const ingredients = brew.ingredients ?? [];
   const kit = [
     { term: "Software", value: brew.software },
@@ -46,32 +146,7 @@ export function BrewSheet({ brew }: { brew: SanityBrew }) {
         )}
       </p>
 
-      {dated.length > 0 && (
-        <ol
-          aria-label="Stages"
-          className="mt-8 grid gap-x-1 gap-y-5 sm:grid-cols-[repeat(var(--stages),minmax(0,1fr))]"
-          style={{ "--stages": dated.length } as React.CSSProperties}
-        >
-          {dated.map((stage, index) => (
-            <li key={stage.key}>
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "block h-2.5",
-                  stage.color,
-                  index === 0 && "rounded-l-full",
-                  index === dated.length - 1 && "rounded-r-full",
-                  "max-sm:rounded-full",
-                )}
-              />
-              <p className="mt-3 font-medium text-foreground">{stage.label}</p>
-              <p className="text-sm text-muted-foreground">
-                <time dateTime={stage.at}>{formatEasternDate(stage.at)}</time>
-              </p>
-            </li>
-          ))}
-        </ol>
-      )}
+      <Stages brew={brew} />
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-14">
         {ingredients.length > 0 && (
