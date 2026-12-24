@@ -1,10 +1,12 @@
 import { groq } from "next-sanity";
 
-function groqMetaAltImage(key: string) {
+/// `alt` is where the description lives: on the image itself, unless the
+/// document keeps it in a field of its own.
+function groqMetaAltImage(key: string, alt = `${key}.alt`) {
   return groq`"${key}": {
     "ref": ${key},
     "metadata": ${key}.asset->metadata,
-    "alt": ${key}.alt
+    "alt": ${alt}
   }`;
 }
 
@@ -112,7 +114,7 @@ export const activitiesQuery = `
 const _galleryImageFields = groq`
   _id,
   date,
-  ${groqMetaAltImage("image")},
+  ${groqMetaAltImage("image", "alt")},
   event,
   title
 `;
