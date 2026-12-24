@@ -83,6 +83,8 @@ const resourcesQuery = groq`
   name,
   description,
   "fileUrl": file.asset->url,
+  "fileSize": file.asset->size,
+  "fileExtension": file.asset->extension,
 }`;
 
 const linksQuery = groq`

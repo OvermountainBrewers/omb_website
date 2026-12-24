@@ -10,7 +10,7 @@ import { Linkified } from "./linkified";
 export function Timeline({ years }: { years: ActivityYear[] }) {
   return (
     <div className="space-y-16 md:space-y-20">
-      {years.map(({ year, activities }) => (
+      {years.map(({ year, items: activities }) => (
         <section
           key={year}
           aria-labelledby={`year-${year}`}

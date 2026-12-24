@@ -3,27 +3,19 @@ import "./globals.css";
 import Navbar from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Big_Shoulders, Inter } from "next/font/google";
+import { SITE_DESCRIPTION, siteOpenGraph } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 
-const DESCRIPTION =
-  "Overmountain Brewers is a homebrew club in Abingdon, Virginia. We make beer, wine, mead and cider, and we teach each other how.";
-
+// No canonical here: a layout's is inherited by every page beneath it, so
+// each page names its own (pageMetadata in lib/metadata.ts).
 export const metadata: Metadata = {
   metadataBase: new URL("https://overmountainbrewers.com"),
-  alternates: {
-    canonical: "/",
-    languages: {
-      "en-US": "/en-US",
-    },
-  },
   title: "Overmountain Brewers | Homebrew club in Abingdon, Virginia",
-  description: DESCRIPTION,
+  description: SITE_DESCRIPTION,
   openGraph: {
-    type: "website",
-    siteName: "Overmountain Brewers",
+    ...siteOpenGraph,
     title: "Overmountain Brewers | Homebrew club in Abingdon, Virginia",
-    description: DESCRIPTION,
-    locale: "en_US",
+    description: SITE_DESCRIPTION,
   },
 };
 

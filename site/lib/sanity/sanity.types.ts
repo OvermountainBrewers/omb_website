@@ -65,6 +65,9 @@ export interface SanityResource {
   name?: string;
   description?: string;
   fileUrl?: string;
+  /** In bytes. */
+  fileSize?: number;
+  fileExtension?: string;
 }
 
 export interface SanityBrew {
