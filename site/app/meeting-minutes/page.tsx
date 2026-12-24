@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { PageHeader } from "@/components/page_header";
+import { PostByline } from "@/components/post_byline";
 import { Section } from "@/components/section";
 import { H2, P } from "@/components/typography";
-import { formatEasternDate, formatEasternMonth } from "@/lib/dates";
+import { formatEasternMonth } from "@/lib/dates";
 import { archiveByYear, titleRepeatsDate } from "@/lib/meeting_minutes";
 import { pageMetadata } from "@/lib/metadata";
 import { getMeetingMinutes } from "@/lib/sanity/sanity.endpoints";
@@ -89,7 +90,7 @@ export default async function Page() {
 }
 
 /**
- * One meeting: the month large, then the full date and who took the notes.
+ * One meeting: the month large, then who took the notes and the full date.
  * The title shows only when it says more than the date already does.
  */
 function ArchiveRow({ minutes }: { minutes: Minutes }) {
@@ -111,17 +112,10 @@ function ArchiveRow({ minutes }: { minutes: Minutes }) {
           {extraTitle && (
             <p className="mt-2 text-lg text-foreground/85">{extraTitle}</p>
           )}
-          {(meetingDate || author?.name) && (
-            <p className="mt-2 text-muted-foreground">
-              {meetingDate && (
-                <time dateTime={meetingDate}>
-                  {formatEasternDate(meetingDate)}
-                </time>
-              )}
-              {meetingDate && author?.name && " · "}
-              {author?.name}
-            </p>
-          )}
+          <PostByline
+            post={{ author, date: meetingDate }}
+            className="mt-2 text-base"
+          />
         </div>
         <ArrowRight
           aria-hidden="true"
