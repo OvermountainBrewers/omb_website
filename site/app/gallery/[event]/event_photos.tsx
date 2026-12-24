@@ -40,8 +40,9 @@ function hashFor(photo: ViewerPhoto) {
 /** The index of the photo the address names, or null. */
 function indexFromHash(photos: ViewerPhoto[]): number | null {
   if (!window.location.hash.startsWith(PREFIX)) return null;
-  const id = decodeURIComponent(window.location.hash.slice(PREFIX.length));
-  const index = photos.findIndex((photo) => photo.id === id);
+  // Compared encoded: decoding a mistyped address could throw.
+  const { hash } = window.location;
+  const index = photos.findIndex((photo) => hashFor(photo) === hash);
   return index < 0 ? null : index;
 }
 
