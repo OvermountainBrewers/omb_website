@@ -4,17 +4,8 @@ import type {
   SanityBeerColor,
   SanityBeerFlight,
 } from "@/lib/sanity/sanity.types";
+import { beerColors } from "@/lib/beer_colors";
 import { BlockFrame } from "./block_frame";
-
-/** Beer and foam colours, roughly by SRM, light to dark. */
-const beerColors: Record<SanityBeerColor, { beer: string; foam: string }> = {
-  pale: { beer: "#f2dc6b", foam: "#fbf7ea" },
-  gold: { beer: "#e5ad21", foam: "#fbf5e4" },
-  amber: { beer: "#c26a16", foam: "#f6ead3" },
-  copper: { beer: "#9a3f17", foam: "#f1e1c6" },
-  brown: { beer: "#5b2c12", foam: "#e8d3b3" },
-  black: { beer: "#1f0f08", foam: "#dcc29c" },
-};
 
 const fallbackColor: SanityBeerColor = "amber";
 
