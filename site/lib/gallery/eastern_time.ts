@@ -1,8 +1,9 @@
-/// The club's own clock. The club meets in East Tennessee, so a time written
-/// without a zone (a camera's clock, an event folder's name) means Eastern
-/// time, and the site shows dates in Eastern time wherever it is rendered.
+/// The club's own clock. The club meets in Abingdon, Virginia, so a time
+/// written without a zone (a camera's clock, an event folder's name) means
+/// Eastern time. The zone itself lives in lib/dates.ts, with the site's date
+/// formatting.
 
-export const CLUB_TIME_ZONE = "America/New_York";
+import { CLUB_TIME_ZONE } from "../dates.ts";
 
 /// A date and time on a wall clock, with no zone. Months count from 1.
 export interface WallTime {

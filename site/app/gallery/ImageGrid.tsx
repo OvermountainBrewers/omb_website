@@ -4,7 +4,7 @@ import { useState } from "react";
 import { SanityImage } from "@/components/ui/sanity-image";
 import { ClientImageModal } from "./ClientImageModal";
 import { GalleryImage } from "@/lib/sanity/sanity.endpoints";
-import { formatPhotoDate } from "@/lib/gallery/format_date";
+import { formatEasternDate } from "@/lib/dates";
 
 interface ImageGridProps {
   images: GalleryImage[];
@@ -35,7 +35,7 @@ export function ImageGrid({ images }: ImageGridProps) {
                 {image.title}
               </h3>
               <p className="text-sm text-muted-foreground">
-                {formatPhotoDate(image.date)}
+                {formatEasternDate(image.date)}
               </p>
             </div>
           </div>
