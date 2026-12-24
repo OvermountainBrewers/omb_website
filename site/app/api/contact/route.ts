@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { CLUB_EMAIL } from "@/lib/contact";
 
 // Make sure to validate the environment variable
 if (!process.env.RESEND_API_KEY) {
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
     // unchecked call told the visitor "Thank you" for mail that was never sent.
     const { error } = await resend.emails.send({
       from: "contact@overmountainbrewers.com",
-      to: "ombrewers@gmail.com",
+      to: CLUB_EMAIL,
       subject: `New Contact Form Submission from ${name}`,
       text: `
 Name: ${name}

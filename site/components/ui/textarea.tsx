@@ -2,6 +2,9 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+// Focus: the global :focus-visible outline in app/globals.css, plus an
+// orange border.
+
 const Textarea = React.forwardRef<
   HTMLTextAreaElement,
   React.ComponentProps<"textarea">
@@ -9,7 +12,7 @@ const Textarea = React.forwardRef<
   return (
     <textarea
       className={cn(
-        "flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+        "block w-full rounded-sm border border-border bg-card px-4 text-base text-foreground transition-colors placeholder:text-muted-foreground hover:border-foreground/30 focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 min-h-40 py-3",
         className,
       )}
       ref={ref}
