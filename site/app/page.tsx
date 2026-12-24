@@ -1,21 +1,32 @@
-import Main from "@/components/main";
-import Home from "./home";
-import { Metadata } from "next";
-import { NextEventBanner } from "@/components/next_event_banner";
+import {
+  getHomePhotos,
+  getNextEvent,
+  getPosts,
+} from "@/lib/sanity/sanity.endpoints";
+import { Close } from "./_home/close";
+import { Elsewhere } from "./_home/elsewhere";
+import { Hero } from "./_home/hero";
+import { LatestPosts } from "./_home/latest_posts";
+import { Meetings } from "./_home/meetings";
+import { Photos } from "./_home/photos";
+import { Story } from "./_home/story";
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "Overmountain Brew Club",
-  },
-  description:
-    "A community of passionate home brewers based in Abingdon, VA serving the Tri-Cities area. We meet monthly to share brews, knowledge, and participate in local events throughout Southwest Virginia.",
-};
+export default async function Page() {
+  const [nextEvent, { story, photos }, posts] = await Promise.all([
+    getNextEvent(),
+    getHomePhotos(),
+    getPosts(),
+  ]);
 
-export default function Page() {
   return (
-    <Main className="items-center justify-between lg:p-24 space-y-12 lg:space-y-24">
-      <NextEventBanner />
-      <Home />
-    </Main>
+    <main>
+      <Hero />
+      <Meetings nextEvent={nextEvent} />
+      <Photos photos={photos} />
+      <Story photo={story} />
+      <LatestPosts posts={posts} />
+      <Elsewhere />
+      <Close />
+    </main>
   );
 }

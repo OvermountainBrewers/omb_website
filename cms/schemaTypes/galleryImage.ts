@@ -42,6 +42,14 @@ export const galleryImageType = defineType({
       validation: required,
     }),
     defineField({
+      name: 'featured',
+      title: 'Show on the homepage',
+      type: 'boolean',
+      description:
+        "The newest 8 chosen photos appear on the homepage. The oldest of them appears beside the club's story.",
+      initialValue: false,
+    }),
+    defineField({
       name: 'sourceFolder',
       title: 'Source Folder ID',
       type: 'string',

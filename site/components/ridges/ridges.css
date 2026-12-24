@@ -1,0 +1,50 @@
+/*
+ * Motion for <Ridges>. The static styles are the finished picture: every layer
+ * sits in its final place without these animations. They run only where the
+ * browser has scroll-driven animation and the reader has not asked for less
+ * motion. Pattern from components/blocks/story_blocks.css.
+ *
+ * --ridge-depth is 1 for the farthest ridge drawn and 0 for the nearest, so far
+ * ridges move most, like distance does.
+ */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Hero: the far ridges sink slower than the page scrolls, for depth. */
+    .ridges[data-motion="scroll"] .ridge-layer {
+      animation: ridge-parallax linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    /* One short settle on load: the ridges ease up into place. */
+    .ridges[data-motion="scroll"] .ridge-layer > svg {
+      animation: ridge-settle 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    /* Further down the page: the layers rise into place as they come into view. */
+    .ridges[data-motion="view"] .ridge-layer {
+      animation: ridge-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+
+@keyframes ridge-parallax {
+  to {
+    transform: translateY(calc(var(--ridge-depth) * 18%));
+  }
+}
+
+@keyframes ridge-settle {
+  from {
+    transform: translateY(calc(var(--ridge-depth) * 6%));
+  }
+}
+
+@keyframes ridge-rise {
+  from {
+    transform: translateY(calc(var(--ridge-depth) * 20%));
+  }
+}

@@ -109,6 +109,7 @@ export interface SanityGalleryImage {
   event: string;
   image: SanityMetaAltImage;
   date: string;
+  featured?: boolean;
   // sourceFolder: string;
   // sourceFileId: string;
 }

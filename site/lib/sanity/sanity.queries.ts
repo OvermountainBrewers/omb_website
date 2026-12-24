@@ -109,13 +109,29 @@ export const activitiesQuery = `
 }
 `;
 
-export const galleryImagesQuery = groq`
-*[_type == "galleryImage"] | order(date asc, title asc) {
+const _galleryImageFields = groq`
   _id,
   date,
   ${groqMetaAltImage("image")},
   event,
   title
+`;
+
+export const galleryImagesQuery = groq`
+*[_type == "galleryImage"] | order(date asc, title asc) {
+  ${_galleryImageFields}
+}`;
+
+/// The homepage's photos, newest first: the newest 8 marked "Show on the
+/// homepage", and the newest 7 overall for when none are marked.
+export const homePhotosQuery = groq`
+{
+  "featured": *[_type == "galleryImage" && featured == true] | order(date desc, title asc) [0...8] {
+    ${_galleryImageFields}
+  },
+  "latest": *[_type == "galleryImage"] | order(date desc, title asc) [0...7] {
+    ${_galleryImageFields}
+  }
 }`;
 
 // End Queries

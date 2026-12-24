@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/navbar";
-import { Inter as FontSans } from "next/font/google";
+import { Footer } from "@/components/footer";
+import { Big_Shoulders, Inter } from "next/font/google";
 import { cn } from "@/lib/utils";
 
-const inter = Inter({ subsets: ["latin"] });
+const DESCRIPTION =
+  "Overmountain Brewers is a homebrew club in Abingdon, Virginia. We make beer, wine, mead and cider, and we teach each other how.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://overmountainbrewers.com"),
@@ -15,13 +16,30 @@ export const metadata: Metadata = {
       "en-US": "/en-US",
     },
   },
-  title: "Overmountain Brewers",
-  description: "Abingdon Virginia's brew club",
+  title: "Overmountain Brewers | Homebrew club in Abingdon, Virginia",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: "Overmountain Brewers",
+    title: "Overmountain Brewers | Homebrew club in Abingdon, Virginia",
+    description: DESCRIPTION,
+    locale: "en_US",
+  },
 };
 
-const fontSans = FontSans({
+// Text: Inter, as the variable the Tailwind `font-sans` stack reads.
+const fontSans = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
+});
+
+// Headings: Big Shoulders, a condensed grotesque drawn for city signage, read
+// by `font-display`. Variable, so every heading weight comes from one file;
+// its optical-size axis tightens the big sizes. Why this face: site/DESIGN.md.
+const fontDisplay = Big_Shoulders({
+  subsets: ["latin"],
+  variable: "--font-display",
+  axes: ["opsz"],
 });
 
 export default function RootLayout({
@@ -33,29 +51,14 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <body
         className={cn(
-          inter.className,
-          "bg-background font-sans antialiased",
+          "flex min-h-svh flex-col bg-background font-sans antialiased",
           fontSans.variable,
+          fontDisplay.variable,
         )}
       >
         <Navbar />
         {children}
-        <footer className="w-full py-6 border-t border-border/40 mt-auto">
-          <div className="container flex flex-col items-center justify-between gap-4 md:flex-row">
-            <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} Overmountain Brewers. All rights
-              reserved.
-            </p>
-            <nav>
-              <a
-                href="/contact"
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Contact Us
-              </a>
-            </nav>
-          </div>
-        </footer>
+        <Footer />
       </body>
     </html>
   );

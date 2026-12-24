@@ -15,6 +15,7 @@ import {
   brewsQuery,
   eventsQuery,
   galleryImagesQuery,
+  homePhotosQuery,
   meetingMinutesBySlugQuery,
   meetingMinutesQuery,
   membersQuery,
@@ -38,6 +39,7 @@ import {
 } from "./sanity.types";
 import { isSanityMetaAltImageWithRef } from "./sanity.type_guards";
 import { findNextEvent } from "./find_next_event";
+import { splitHomePhotos, type HomePhotos } from "../home_photos";
 import { createClient, type SanityClient } from "next-sanity";
 import { client } from "./sanity_client";
 import {
@@ -201,7 +203,7 @@ export async function getMeetingMinutes(): Promise<MeetingMinutes[]> {
   return processedMeetingMinutes || [];
 }
 
-interface Post extends Omit<SanityPost, "author" | "coverImage"> {
+export interface Post extends Omit<SanityPost, "author" | "coverImage"> {
   author?: Author;
   coverImage?: ImageBuilderResponse;
   contentImages?: Record<ImageRefKey, ImageBuilderResponse>;
@@ -389,10 +391,29 @@ export async function getGalleryImages(): Promise<GalleryImage[]> {
     tags: TAGS.galleryImages,
   }).catch((err) => console.error(err));
 
-  const processedGalleryImages = galleryImages?.map((galleryImage) => ({
+  return galleryImages?.map(toGalleryImage) || [];
+}
+
+function toGalleryImage(galleryImage: SanityGalleryImage): GalleryImage {
+  return {
     ...galleryImage,
     image: buildImageWithHotspot(galleryImage.image)!,
-  }));
+  };
+}
 
-  return processedGalleryImages || [];
+/// The homepage's photos: the oldest featured one for the club's story, and
+/// up to seven more for the photo section. See splitHomePhotos.
+export async function getHomePhotos(): Promise<HomePhotos<GalleryImage>> {
+  const result = await clientFetch<{
+    featured: SanityGalleryImage[];
+    latest: SanityGalleryImage[];
+  }>({
+    query: homePhotosQuery,
+    tags: TAGS.galleryImages,
+  }).catch((err) => console.error(err));
+
+  return splitHomePhotos(
+    result?.featured.map(toGalleryImage) ?? [],
+    result?.latest.map(toGalleryImage) ?? [],
+  );
 }

@@ -36,6 +36,18 @@ const config = {
           foreground: `hsl(${black})`,
           background: `hsl(${black})`,
         },
+        beer: {
+          pale: "var(--beer-pale)",
+          gold: "var(--beer-gold)",
+          amber: "var(--beer-amber)",
+          copper: "var(--beer-copper)",
+          brown: "var(--beer-brown)",
+          black: "var(--beer-black)",
+        },
+        "club-green": {
+          DEFAULT: "hsl(var(--club-green))",
+          light: "hsl(var(--club-green-light))",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -125,6 +137,8 @@ const config = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
+        // Headings: see the font loading in app/layout.tsx and site/DESIGN.md.
+        display: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"],
         sans: [
           "var(--font-sans)",
           // Tailwind 3's default sans stack, inlined because v4 removed the
