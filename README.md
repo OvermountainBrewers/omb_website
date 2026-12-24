@@ -28,9 +28,11 @@ Photos the club puts in the shared Google Drive folder appear in the website's [
 2. Make a folder for the event inside it, named the way the event should read on the site (for example `Oktoberfest 2026`).
 3. Put the photos in that folder.
 
-They show up in the gallery within about an hour. Photos are titled "Oktoberfest 2026 - Photo 1", "- Photo 2" and so on, by the date they were added. You can change a title or alt text in the CMS and the sync will leave it alone. Renaming the Drive folder renames the event, moving a photo to another event folder moves it on the site, and deleting a photo from Drive removes it from the gallery. To take a photo down, delete it in Drive: one deleted only in the CMS comes back on the next run.
+They show up in the gallery within about an hour. Each photo is dated by when it was taken, and photos are titled "Oktoberfest 2026 - Photo 1", "- Photo 2" and so on in that order. The gallery lists the most recent event first. You can change a title, alt text or date in the CMS and the sync will leave it alone. Renaming the Drive folder renames the event, moving a photo to another event folder moves it on the site, and deleting a photo from Drive removes it from the gallery. To take a photo down, delete it in Drive: one deleted only in the CMS comes back on the next run.
 
 Each picture is added once per event folder: an exact copy of a photo already there is skipped, and so is a camera raw (such as a `.CR2`) when a JPEG of the same name is in the folder. iPhone (HEIC) photos and camera raws without a JPEG are converted by Google Drive.
+
+The date taken comes from the camera's clock if Drive has it, then from a date in the file name (such as `20240427_154315.jpg`), then from when the file was added to Drive. A folder named for a day (`2012_03_17`) or with a year in its name (`Collab_2022`) keeps those honest: the first of them that falls on the day (give or take two days) or in the year is used. A photo with none that fits is dated noon on the folder's day; in a year folder it takes the earliest date of the other photos there, or January 1. Times without a zone are read as Eastern time.
 
 Photos added to the root folder itself, outside an event folder, are not synced. Gallery images added by hand in the CMS are never touched.
 
@@ -61,7 +63,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" "https://overmountainbrewers.com/ap
 curl -H "Authorization: Bearer $CRON_SECRET" https://overmountainbrewers.com/api/cron/photo-sync
 ```
 
-The answer is JSON with counts per event: photos to import, imported, failed, skipped copies and skipped raws, plus how many were removed, renamed or are left for the next run. It never contains file IDs or secrets, because the GitHub log is public. Failed photos are listed by event and file name in the Vercel function logs.
+The answer is JSON with counts per event: photos to import, imported, failed, skipped copies and skipped raws, plus how many were removed, renamed or are left for the next run. `redated` counts photos whose stored upload date is (or, on a dry run, would be) replaced by the date taken, by where that date came from (`camera`, `filename`, `upload`, `folder`), and `datesKept` counts photos that keep a date someone set in the CMS. It never contains file IDs or secrets, because the GitHub log is public. Failed photos are listed by event and file name in the Vercel function logs.
 
 The sync only works on the production deployment: Google accepts only production's identity (see below). Running it locally cannot reach Drive.
 

@@ -35,7 +35,18 @@ interface DriveReaderOptions {
 const API = "https://www.googleapis.com/drive/v3/files";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 const IMAGE_FIELDS =
-  "nextPageToken, files(id, name, mimeType, createdTime, md5Checksum, thumbnailLink)";
+  "nextPageToken, files(id, name, mimeType, createdTime, md5Checksum, thumbnailLink, imageMediaMetadata(time))";
+
+/// An image as Drive lists it, before it becomes a `DriveImage`.
+type ListedImage = Omit<DriveImage, "cameraTime"> & {
+  imageMediaMetadata?: { time?: string };
+};
+
+function toDriveImage({ imageMediaMetadata, ...file }: ListedImage) {
+  const image: DriveImage = file;
+  if (imageMediaMetadata?.time) image.cameraTime = imageMediaMetadata.time;
+  return image;
+}
 const REQUEST_TIMEOUT_MS = 60_000;
 
 /// Drive IDs hold only letters, digits, `-` and `_`. Checked before an ID goes
@@ -134,11 +145,15 @@ export function createDriveReader(options: DriveReaderOptions): DriveReader {
       const result: EventFolder[] = new Array(folders.length);
       try {
         await runPool(folders, concurrency, async (folder, index) => {
-          const images = await listAll<DriveImage>(
+          const listed = await listAll<ListedImage>(
             `'${assertDriveId(folder.id)}' in parents and mimeType contains 'image/' and trashed=false`,
             IMAGE_FIELDS,
           );
-          result[index] = { id: folder.id, name: folder.name, images };
+          result[index] = {
+            id: folder.id,
+            name: folder.name,
+            images: listed.map(toDriveImage),
+          };
         });
       } catch (error) {
         if (error instanceof SyncAborted) throw error;
