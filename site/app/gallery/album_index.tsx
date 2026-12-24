@@ -14,8 +14,12 @@ import {
   ratioBox,
 } from "./justified";
 
-/** Row heights of the covers, in px: 15rem and 18rem. Phones show one across. */
-const ROWS = { phone: "full", tablet: 240, desktop: 288 } as const;
+/**
+ * Row heights of the covers, in px: 11rem from sm, 12rem from lg and 15rem
+ * from xl, the most that still fits three landscape covers to a row (two on
+ * tablets). Phones show one across. `desktop` is the largest of the two.
+ */
+const ROWS = { phone: "full", tablet: 176, desktop: 240 } as const;
 
 /** Tall covers are cut to this height over width when one fills a phone. */
 const PHONE_MAX_HEIGHT = 5 / 4;
@@ -34,7 +38,7 @@ export function AlbumIndex({ albums }: { albums: Album<GalleryImage>[] }) {
       <ul
         className={cn(
           justifiedListStyle,
-          "max-sm:block max-sm:space-y-10 sm:gap-x-4 sm:gap-y-10 sm:[--row:15rem] lg:gap-x-6 lg:gap-y-12 lg:[--row:18rem]",
+          "max-sm:block max-sm:space-y-10 sm:gap-x-4 sm:gap-y-10 sm:[--row:11rem] lg:gap-x-6 lg:gap-y-12 lg:[--row:12rem] xl:[--row:15rem]",
         )}
       >
         {albums.map((album) => {
