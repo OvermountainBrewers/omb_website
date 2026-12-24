@@ -110,7 +110,7 @@ test("groups by the year in Eastern time", () => {
   );
   const years = groupByYear(plan.past);
   assert.deepEqual(
-    years.map((y) => [y.year, ids(y.activities)]),
+    years.map((y) => [y.year, ids(y.items)]),
     [
       [2025, ["january"]],
       [2024, ["new-years-eve", "december"]],

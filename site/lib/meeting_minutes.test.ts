@@ -27,7 +27,7 @@ const undated = { slug: "lost", title: "Lost minutes" };
 test("groups by Eastern year in the given order, undated last", () => {
   const years = archiveByYear([june, undated, january, newYearsEve]);
   assert.deepEqual(
-    years.map(({ year, minutes }) => [year, minutes.map((m) => m.slug)]),
+    years.map(({ year, items }) => [year, items.map((m) => m.slug)]),
     [
       [2025, ["june-2025", "january-2025"]],
       [2024, ["nye"]],

@@ -38,7 +38,7 @@ export default async function Page() {
       <Section className="pt-8 md:pt-0">
         {years.length > 0 ? (
           <div className="space-y-16 md:space-y-20">
-            {years.map(({ year, minutes }) => (
+            {years.map(({ year, items: minutes }) => (
               <section
                 key={year ?? "undated"}
                 aria-labelledby={`year-${year ?? "undated"}`}

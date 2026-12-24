@@ -1,6 +1,7 @@
 /// How the meeting minutes are arranged: an archive by year, and a meeting's
 /// neighbors for reading on. Pure, so it is tested without the CMS.
 
+import { groupByEasternYear } from "./by_year.ts";
 import { easternYear, formatEasternMonth } from "./dates.ts";
 
 interface Minutes {
@@ -12,8 +13,10 @@ interface Minutes {
 export interface ArchiveYear<T> {
   /** The year in Eastern time; null for minutes with no meeting date. */
   year: number | null;
-  minutes: T[];
+  items: T[];
 }
+
+type Dated<T> = T & { meetingDate: string };
 
 /**
  * Groups minutes by the year of their meeting, keeping the order they came
@@ -22,19 +25,15 @@ export interface ArchiveYear<T> {
 export function archiveByYear<T extends Minutes>(
   minutes: readonly T[],
 ): ArchiveYear<T>[] {
-  const years: ArchiveYear<T>[] = [];
-  const undated: T[] = [];
-  for (const entry of minutes) {
-    if (!entry.meetingDate) {
-      undated.push(entry);
-      continue;
-    }
-    const year = easternYear(entry.meetingDate);
-    const last = years.at(-1);
-    if (last?.year === year) last.minutes.push(entry);
-    else years.push({ year, minutes: [entry] });
-  }
-  if (undated.length) years.push({ year: null, minutes: undated });
+  const dated = minutes.filter((entry): entry is Dated<T> =>
+    Boolean(entry.meetingDate),
+  );
+  const undated = minutes.filter((entry) => !entry.meetingDate);
+  const years: ArchiveYear<T>[] = groupByEasternYear(
+    dated,
+    (entry) => entry.meetingDate,
+  );
+  if (undated.length) years.push({ year: null, items: undated });
   return years;
 }
 
