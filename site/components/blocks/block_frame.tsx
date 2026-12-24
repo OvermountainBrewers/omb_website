@@ -1,5 +1,4 @@
 import { useId, type PropsWithChildren } from "react";
-import { cardStyle } from "@/components/card";
 import { cn } from "@/lib/utils";
 
 interface BlockFrameProps {
@@ -10,8 +9,8 @@ interface BlockFrameProps {
 }
 
 /**
- * The shared container for story blocks: the site's card surface, a kicker
- * naming the block and a heading. `not-prose` keeps the article's typography
+ * The shared container for story blocks: the site's card surface with an
+ * orange rule down its left edge, a quiet line naming the block and a heading. `not-prose` keeps the article's typography
  * styles out of the block's own layout.
  */
 export function BlockFrame({
@@ -26,20 +25,15 @@ export function BlockFrame({
     <section
       aria-labelledby={headingId}
       className={cn(
-        cardStyle,
-        "story-block not-prose mx-0 my-10 items-stretch gap-6 md:mx-0 md:my-12 md:p-8",
+        "story-block not-prose my-10 flex flex-col gap-6 rounded-lg border border-l-2 border-border border-l-primary bg-card p-5 sm:p-6 md:my-12 md:p-8",
         className,
       )}
     >
       <header>
-        {heading && (
-          <p className="text-xs font-semibold uppercase tracking-widest text-orange-400">
-            {kind}
-          </p>
-        )}
+        {heading && <p className="text-sm text-muted-foreground">{kind}</p>}
         <h3
           id={headingId}
-          className="text-xl font-bold text-foreground md:text-2xl"
+          className="text-balance font-display text-2xl font-bold leading-tight text-foreground md:text-3xl"
         >
           {heading || kind}
         </h3>

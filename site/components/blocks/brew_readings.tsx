@@ -20,11 +20,12 @@ const statusLabels: Record<ReadingStatus, string> = {
   above: "Above target",
 };
 
+/** Each status in its own colour, always beside its label. */
 const statusStyles: Record<ReadingStatus, string> = {
-  on: "border-paleGreen/50 text-paleGreen",
-  partly: "border-paleYellow/50 text-paleYellow",
-  below: "border-orange-300/60 text-orange-300",
-  above: "border-orange-300/60 text-orange-300",
+  on: "text-club-green-light",
+  partly: "text-beer-gold",
+  below: "text-primary",
+  above: "text-primary",
 };
 
 /** Left edge and width of a span on the scale, as CSS custom properties. */
@@ -44,21 +45,21 @@ function Gauge({ reading }: { reading: Reading }) {
   const actualIsPoint = reading.actual.min === reading.actual.max;
   return (
     <div aria-hidden="true" className="pt-2">
-      <div className="relative h-3 rounded-full bg-slate-700">
+      <div className="relative h-3 rounded-full bg-border">
         {targetIsPoint ? (
           <span
-            className="absolute -top-1.5 -bottom-1.5 left-(--from) w-1 -translate-x-1/2 rounded-full bg-paleBlue"
+            className="absolute -top-1.5 -bottom-1.5 left-(--from) w-1 -translate-x-1/2 rounded-full bg-beer-pale"
             style={spanStyle(reading.target, domain)}
           />
         ) : (
           <span
-            className="absolute inset-y-0 left-(--from) w-(--size) rounded-full border-2 border-paleBlue bg-paleBlue/25"
+            className="absolute inset-y-0 left-(--from) w-(--size) rounded-full border-2 border-beer-pale bg-beer-pale/25"
             style={spanStyle(reading.target, domain)}
           />
         )}
         {actualIsPoint ? (
           <span
-            className="story-reading-marker absolute top-1/2 left-(--from) size-5 -translate-1/2 rounded-full border-[3px] border-slate-800 bg-primary shadow-md"
+            className="story-reading-marker absolute top-1/2 left-(--from) size-5 -translate-1/2 rounded-full border-[3px] border-card bg-primary shadow-md"
             style={spanStyle(reading.actual, domain)}
           />
         ) : (
@@ -68,7 +69,7 @@ function Gauge({ reading }: { reading: Reading }) {
           />
         )}
       </div>
-      <div className="mt-2 flex justify-between text-xs text-slate-400 tabular-nums">
+      <div className="mt-2 flex justify-between text-xs text-muted-foreground tabular-nums">
         <span>
           {formatSpan({ min: domain.min, max: domain.min }, reading.decimals)}
         </span>
@@ -88,19 +89,20 @@ function ReadingItem({ reading }: { reading: Reading }) {
         <p className="font-semibold text-foreground">{reading.label}</p>
         <p
           className={cn(
-            "rounded-full border px-2 py-0.5 text-xs font-semibold",
+            "flex items-center gap-2 text-sm font-medium",
             statusStyles[status],
           )}
         >
+          <span aria-hidden="true" className="size-2 rounded-full bg-current" />
           {statusLabels[status]}
         </p>
       </div>
       <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm tabular-nums">
         <div className="flex items-center gap-2">
-          <dt className="flex items-center gap-2 text-slate-400">
+          <dt className="flex items-center gap-2 text-muted-foreground">
             <span
               aria-hidden="true"
-              className="h-3 w-4 rounded-full border-2 border-paleBlue bg-paleBlue/25"
+              className="h-3 w-4 rounded-full border-2 border-beer-pale bg-beer-pale/25"
             />
             Target
           </dt>
@@ -109,7 +111,7 @@ function ReadingItem({ reading }: { reading: Reading }) {
           </dd>
         </div>
         <div className="flex items-center gap-2">
-          <dt className="flex items-center gap-2 text-slate-400">
+          <dt className="flex items-center gap-2 text-muted-foreground">
             <span
               aria-hidden="true"
               className="size-3 rounded-full bg-primary"
@@ -142,7 +144,7 @@ export function BrewReadings({ value }: { value: SanityBrewReadings }) {
         ))}
       </ul>
       {value.note?.trim() && (
-        <p className="text-sm leading-relaxed whitespace-pre-line text-slate-300">
+        <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/80">
           {value.note}
         </p>
       )}

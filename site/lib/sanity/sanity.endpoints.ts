@@ -38,7 +38,7 @@ import {
   SanityMetaAltImage,
 } from "./sanity.types";
 import { isSanityMetaAltImageWithRef } from "./sanity.type_guards";
-import { findNextEvent } from "./find_next_event";
+import { planActivities, type ActivityPlan } from "../activities";
 import { splitHomePhotos, type HomePhotos } from "../home_photos";
 import { createClient, type SanityClient } from "next-sanity";
 import { client } from "./sanity_client";
@@ -359,11 +359,17 @@ export async function getActivities(): Promise<Activities | void> {
   return activities;
 }
 
-/// The soonest event that has not happened yet, as of when the page renders.
-export async function getNextEvent(): Promise<SanityEvent | undefined> {
+/// The club's calendar split at the moment the page renders: what is coming
+/// up and what is over.
+export async function getActivityPlan(): Promise<ActivityPlan> {
   const activities = await getActivities();
 
-  return findNextEvent(activities?.events ?? [], Date.now());
+  return planActivities(activities ?? {}, Date.now());
+}
+
+/// The soonest event that has not happened yet, as of when the page renders.
+export async function getNextEvent(): Promise<SanityEvent | undefined> {
+  return (await getActivityPlan()).next;
 }
 
 interface Resources {

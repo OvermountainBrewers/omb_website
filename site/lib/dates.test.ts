@@ -5,11 +5,15 @@ import {
   formatEasternDate,
   formatEasternDateTime,
   formatEasternMonth,
+  formatEasternMonthDay,
 } from "./dates.ts";
 
 test("formats a date in Eastern time, not UTC", () => {
   // 02:00 UTC on the 22nd is still the evening of the 21st in Abingdon.
-  assert.equal(formatEasternDate("2026-11-22T02:00:00.000Z"), "November 21, 2026");
+  assert.equal(
+    formatEasternDate("2026-11-22T02:00:00.000Z"),
+    "November 21, 2026",
+  );
 });
 
 test("formats a date and time in Eastern time across daylight saving", () => {
@@ -31,4 +35,13 @@ test("names the month and year in Eastern time, not UTC", () => {
   assert.equal(easternYear("2026-01-01T03:00:00.000Z"), 2025);
   assert.equal(formatEasternMonth("2025-06-10T22:30:00.000Z"), "June");
   assert.equal(easternYear("2025-06-10T22:30:00.000Z"), 2025);
+});
+
+test("formats a month and day in Eastern time", () => {
+  // 03:00 UTC on January 1 is still New Year's Eve in Abingdon.
+  assert.equal(
+    formatEasternMonthDay("2025-01-01T03:00:00.000Z"),
+    "December 31",
+  );
+  assert.equal(formatEasternMonthDay("2025-04-08T22:30:00.000Z"), "April 8");
 });

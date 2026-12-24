@@ -53,3 +53,14 @@ export function formatEasternMonth(iso: string): string {
 export function easternYear(iso: string): number {
   return Number(yearFormat.format(new Date(iso)));
 }
+
+const monthDayFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: TIME_ZONE,
+  month: "long",
+  day: "numeric",
+});
+
+/// "April 8": for lists already grouped under their year.
+export function formatEasternMonthDay(iso: string): string {
+  return monthDayFormat.format(new Date(iso));
+}
