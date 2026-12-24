@@ -7,6 +7,7 @@ import { SectionWrapper, SectionWrapperProps } from "./SectionWrapper";
 import { Divider } from "@/components/divider";
 import { P } from "@/components/typography";
 import Link from "next/link";
+import { DISCORD_INVITE_URL } from "@/lib/club";
 import { Small } from "@/components/small";
 import { cn } from "@/lib/utils";
 import { cardStyle } from "@/components/card";
@@ -197,7 +198,7 @@ export function Activities({
         emptyMessage: (
           <P>
             No upcoming events. Chat with us on{" "}
-            <Link className="underline" href="https://discord.gg/pvz3PW69yw">
+            <Link className="underline" href={DISCORD_INVITE_URL}>
               Discord
             </Link>{" "}
             or{" "}

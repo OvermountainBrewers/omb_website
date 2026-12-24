@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/navigation-menu";
 import { navigationMenuTriggerStyle } from "@/components/ui/navigation-menu";
 import Link from "next/link";
+import { DISCORD_INVITE_URL } from "@/lib/club";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Button } from "./ui/button";
@@ -109,7 +110,7 @@ function NavItems() {
           asChild
           className="inline-flex items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground ring-offset-background transition-colors hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2"
         >
-          <Link href="https://discord.gg/pvz3PW69yw">Discord</Link>
+          <Link href={DISCORD_INVITE_URL}>Discord</Link>
         </NavigationMenuLink>
       </NavigationMenuItem>
     </NavigationMenuList>
