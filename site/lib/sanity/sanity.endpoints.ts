@@ -14,7 +14,8 @@ import {
   allResourcesQuery,
   brewsQuery,
   eventsQuery,
-  galleryImagesQuery,
+  galleryPhotosQuery,
+  galleryEventKeysQuery,
   homePhotosQuery,
   meetingMinutesBySlugQuery,
   meetingMinutesQuery,
@@ -40,6 +41,7 @@ import {
 import { isSanityMetaAltImageWithRef } from "./sanity.type_guards";
 import { findNextEvent } from "./find_next_event";
 import { splitHomePhotos, type HomePhotos } from "../home_photos";
+import { toAlbums, type Album } from "../gallery/albums";
 import { createClient, type SanityClient } from "next-sanity";
 import { client } from "./sanity_client";
 import {
@@ -270,6 +272,15 @@ export async function getPostSlugs() {
   }));
 }
 
+/// Every event's address, for generateStaticParams. It runs at build time
+/// without a request, so it uses the static client like getPostSlugs.
+export async function getGalleryEventSlugs(): Promise<{ event: string }[]> {
+  const photos = await staticClient.fetch<
+    Pick<SanityGalleryImage, "_id" | "event" | "date">[]
+  >(galleryEventKeysQuery);
+  return toAlbums(photos).map((album) => ({ event: album.slug }));
+}
+
 export async function getPosts(): Promise<Post[]> {
   const posts = await clientFetch<SanityPost[]>({
     query: postsQuery,
@@ -385,13 +396,15 @@ export interface GalleryImage extends Omit<SanityGalleryImage, "image"> {
   image: ImageBuilderResponse;
 }
 
-export async function getGalleryImages(): Promise<GalleryImage[]> {
-  const galleryImages = await clientFetch<SanityGalleryImage[]>({
-    query: galleryImagesQuery,
+/// Every event in the gallery, newest first, with its photos in the order
+/// taken. See lib/gallery/albums.ts.
+export async function getGalleryAlbums(): Promise<Album<GalleryImage>[]> {
+  const photos = await clientFetch<SanityGalleryImage[]>({
+    query: galleryPhotosQuery,
     tags: TAGS.galleryImages,
   }).catch((err) => console.error(err));
 
-  return galleryImages?.map(toGalleryImage) || [];
+  return toAlbums(photos?.map(toGalleryImage) ?? []);
 }
 
 function toGalleryImage(galleryImage: SanityGalleryImage): GalleryImage {

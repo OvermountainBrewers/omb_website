@@ -119,10 +119,32 @@ const _galleryImageFields = groq`
   title
 `;
 
-export const galleryImagesQuery = groq`
-*[_type == "galleryImage"] | order(date asc, title asc) {
-  ${_galleryImageFields}
+/// Every gallery photo, with only what /gallery and its event pages use: the
+/// image's size, blur-up and main color rather than all of its metadata.
+/// The pages group and order them (lib/gallery/albums.ts).
+export const galleryPhotosQuery = groq`
+*[_type == "galleryImage"] {
+  _id,
+  event,
+  title,
+  date,
+  featured,
+  cover,
+  "image": {
+    "ref": image,
+    "metadata": image.asset->metadata {
+      dimensions,
+      lqip,
+      "palette": { "dominant": palette.dominant { background } }
+    },
+    alt
+  }
 }`;
+
+/// Just enough of every gallery photo to name and address its event, for
+/// building the event pages ahead (see getGalleryEventSlugs).
+export const galleryEventKeysQuery = groq`
+*[_type == "galleryImage"] { _id, event, date }`;
 
 /// The homepage's photos, newest first: the newest 8 marked "Show on the
 /// homepage", and the newest 7 overall for when none are marked.
