@@ -17,7 +17,7 @@ const STEPS = [
   },
   {
     title: "Share what you brought",
-    text: "Homebrew or a favourite commercial beer, passed around and talked over.",
+    text: "Homebrew or a favorite commercial beer, passed around and talked over.",
   },
 ] as const;
 
@@ -64,7 +64,7 @@ export function Meetings({ nextEvent }: { nextEvent?: SanityEvent }) {
 function StandingRule() {
   return (
     <div className="mt-8">
-      <p className="font-display text-3xl font-semibold leading-tight text-foreground md:text-4xl">
+      <p className="text-balance font-display text-3xl font-semibold leading-tight text-foreground md:text-4xl">
         {MEETING_SCHEDULE.when}.
       </p>
       <p className="mt-3 max-w-md text-lg text-muted-foreground">

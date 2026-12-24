@@ -85,15 +85,11 @@ const LAYOUTS: Record<number, Slot[]> = {
       place: "md:col-span-4 md:col-start-9 md:self-end",
       aspect: "md:aspect-[4/5]",
     },
+    { span: 7, place: "md:col-span-7", aspect: "md:aspect-[3/2]" },
     {
       span: 4,
-      place: "md:col-span-4 md:col-start-2",
+      place: "md:col-span-4 md:col-start-9",
       aspect: "md:aspect-[4/5]",
-    },
-    {
-      span: 6,
-      place: "md:col-span-6 md:col-start-7 md:self-center",
-      aspect: "md:aspect-[3/2]",
     },
     { span: 5, place: "md:col-span-5", aspect: "md:aspect-[3/2]" },
     {

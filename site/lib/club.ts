@@ -7,6 +7,6 @@ export const DISCORD_INVITE_URL = "https://discord.gg/pvz3PW69yw";
 /// and never work out a next date from it: a meeting can move, and a date the
 /// site made up would send someone to an empty room.
 export const MEETING_SCHEDULE = {
-  when: "Second Thursday of every month, around 6:30 PM",
+  when: "Second Thursday of every month at 6:30\u00a0PM",
   where: "On the mezzanine in the Commons in Abingdon, VA, above Tin Roof Kitchen",
 } as const;
