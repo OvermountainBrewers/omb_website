@@ -1,6 +1,7 @@
 import Main from "@/components/main";
 import { Gallery } from "./Gallery";
 import { getGalleryImages } from "@/lib/sanity/sanity.endpoints";
+import { groupIntoEvents } from "@/lib/gallery/events";
 import { H1 } from "@/components/typography";
 
 export const metadata = {
@@ -12,14 +13,12 @@ export const metadata = {
 };
 
 export default async function Page() {
-  const images = await getGalleryImages();
-
-  const uniqueEvents = [...new Set(images.map((image) => image.event))];
+  const events = groupIntoEvents(await getGalleryImages());
 
   return (
     <Main className="container">
       <H1>Photo Gallery</H1>
-      <Gallery initialImages={images} eventFilters={uniqueEvents} />
+      <Gallery events={events} />
     </Main>
   );
 }

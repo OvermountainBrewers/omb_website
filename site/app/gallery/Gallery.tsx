@@ -1,17 +1,14 @@
 "use client";
 
 import { GalleryImage } from "@/lib/sanity/sanity.endpoints";
+import type { EventGroup } from "@/lib/gallery/events";
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { ImageGrid } from "./ImageGrid";
 import { cn } from "@/lib/utils";
 
-export function Gallery({
-  initialImages,
-  eventFilters,
-}: {
-  initialImages: GalleryImage[];
-  eventFilters: string[];
-}) {
+/// `events` comes from `groupIntoEvents`: newest event first, photos in the
+/// order taken. The filter row and the grid both follow it.
+export function Gallery({ events }: { events: EventGroup<GalleryImage>[] }) {
   const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
   const [hideLeftMask, setHideLeftMask] = useState(true);
   const [hideRightMask, setHideRightMask] = useState(true);
@@ -82,12 +79,20 @@ export function Gallery({
     [isDragging, startX, scrollLeft],
   );
 
-  const filteredImages = useMemo(() => {
-    if (activeFilters.size === 0) return initialImages;
-    return initialImages.filter(
-      (img) => img.event && activeFilters.has(img.event),
-    );
-  }, [initialImages, activeFilters]);
+  const eventFilters = useMemo(
+    () => events.map((event) => event.name).filter(Boolean),
+    [events],
+  );
+
+  const filteredImages = useMemo(
+    () =>
+      events
+        .filter(
+          (event) => activeFilters.size === 0 || activeFilters.has(event.name),
+        )
+        .flatMap((event) => event.images),
+    [events, activeFilters],
+  );
 
   const toggleFilter = (filter: string) => {
     setActiveFilters((prev) => {

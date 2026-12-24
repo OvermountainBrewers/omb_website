@@ -44,8 +44,9 @@ export const meetingMinutesBySlugQuery = groq`
 export const meetingMinutesSlugsQuery = groq`
 *[_type == "meetingMinutes"]{"slug": slug.current}`;
 
+// Members switched to inactive in the CMS are kept, but not listed.
 export const membersQuery = groq`
-*[_type == "member"] {
+*[_type == "member" && inactive != true] {
   name,
   ${groqMetaAltImage("picture")},
   officerPosition,

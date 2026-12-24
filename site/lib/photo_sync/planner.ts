@@ -4,6 +4,7 @@
 /// document. The planner answers from those two alone, so a rerun after a
 /// finished sync plans nothing, and two overlapping runs plan the same work.
 
+import { datesTakenForFolder, type DateTaken } from "./date_taken.ts";
 import { SyncAborted } from "./errors.ts";
 import { isCameraRaw, stemOf } from "./image_kinds.ts";
 import type {
@@ -63,11 +64,13 @@ export function planSync(
       skippedRawTwins: 0,
     });
     const picked = pickImportsForFolder(folder, publishedFileIds, counts);
+    const dates = picked.length > 0 ? datesTakenForFolder(folder) : undefined;
     for (const file of picked) {
       imports.push({
         docId: docIdFor(file.id),
         file,
         folder: { id: folder.id, name: folder.name },
+        date: dates?.get(file.id)?.date,
       });
     }
     counts.toImport += picked.length;
@@ -135,61 +138,118 @@ function byDateThenId(a: GalleryDoc, b: GalleryDoc): number {
   return a._id < b._id ? -1 : a._id > b._id ? 1 : 0;
 }
 
-/// Where each document belongs and what its generated label is: its file's
-/// current event folder, numbered by date within that folder. Documents
-/// whose file is not in the listing are left out.
-export function labelsFor(
+/// What one synced document should look like: its file's current event
+/// folder, its date, and its generated label, numbered by date within that
+/// folder.
+export interface DocTarget {
+  folder: { id: string; name: string };
+  date: string | undefined;
+  /// Set when `date` replaces the date the old sync generated.
+  dateSource?: DateTaken["source"];
+  /// True when the document keeps a date that is neither its file's upload
+  /// time nor when the photo was taken: an editor set it.
+  dateKept: boolean;
+  label: string;
+}
+
+function sameInstant(a: string | undefined, b: string | undefined): boolean {
+  if (!a || !b) return false;
+  const aTime = Date.parse(a);
+  return !Number.isNaN(aTime) && aTime === Date.parse(b);
+}
+
+/// The date a document should have. Earlier syncs stored the file's upload
+/// time; a date equal to it is replaced by when the photo was taken. Any
+/// other date was set by an editor, or is already right, and is kept.
+function targetDate(
+  doc: GalleryDoc,
+  file: DriveImage,
+  taken: DateTaken | undefined,
+): Pick<DocTarget, "date" | "dateSource" | "dateKept"> {
+  if (taken && sameInstant(doc.date, taken.date)) {
+    return { date: doc.date, dateKept: false };
+  }
+  if (taken && sameInstant(doc.date, file.createdTime)) {
+    return { date: taken.date, dateSource: taken.source, dateKept: false };
+  }
+  return {
+    date: doc.date,
+    dateKept: !sameInstant(doc.date, file.createdTime),
+  };
+}
+
+/// The target state of every document whose file is in the listing.
+/// Documents whose file is not listed are left out. Everything a run patches
+/// is decided here, in one pass, so numbering is worked out from the dates the
+/// documents will have and one run is enough.
+export function targetsFor(
   listing: DriveListing,
   docs: readonly GalleryDoc[],
-): Map<string, { folder: { id: string; name: string }; label: string }> {
-  const folderOfFile = new Map<string, EventFolder>();
+): Map<string, DocTarget> {
+  const listed = new Map<string, { folder: EventFolder; file: DriveImage }>();
   for (const folder of listing.folders) {
-    for (const image of folder.images) folderOfFile.set(image.id, folder);
+    for (const file of folder.images) listed.set(file.id, { folder, file });
   }
 
   const docsByFolder = new Map<EventFolder, GalleryDoc[]>();
   for (const doc of docs) {
-    const folder = folderOfFile.get(doc.sourceFileId);
+    const folder = listed.get(doc.sourceFileId)?.folder;
     if (!folder) continue;
     const list = docsByFolder.get(folder);
     if (list) list.push(doc);
     else docsByFolder.set(folder, [doc]);
   }
 
-  const labels = new Map<
-    string,
-    { folder: { id: string; name: string }; label: string }
-  >();
+  const targets = new Map<string, DocTarget>();
   for (const [folder, folderDocs] of docsByFolder) {
-    [...folderDocs].sort(byDateThenId).forEach((doc, index) => {
-      labels.set(doc._id, {
-        folder: { id: folder.id, name: folder.name },
-        label: generatedLabel(folder.name, index + 1),
-      });
+    const taken = datesTakenForFolder(folder);
+    const dated = folderDocs.map((doc) => {
+      const file = listed.get(doc.sourceFileId)!.file;
+      const target = targetDate(doc, file, taken.get(file.id));
+      return { doc, target, byDate: { ...doc, date: target.date } };
     });
+    dated
+      .sort((a, b) => byDateThenId(a.byDate, b.byDate))
+      .forEach(({ doc, target }, index) => {
+        targets.set(doc._id, {
+          folder: { id: folder.id, name: folder.name },
+          ...target,
+          label: generatedLabel(folder.name, index + 1),
+        });
+      });
   }
-  return labels;
+  return targets;
 }
 
 function isGenerated(text: string | undefined): boolean {
   return !text || GENERATED_LABEL.test(text);
 }
 
-/// Patches that keep titles, alts, events and source folders in step with
-/// Drive: a renamed folder renames its event, a photo moved to another event
-/// folder follows it, and numbers close up after a removal. A title or alt an
-/// editor typed is kept. Only documents that really change are returned.
-export function planRenames(
+export interface DocPatchPlan {
+  /// Only documents that really change.
+  patches: PlannedPatch[];
+  /// Documents that keep a date an editor set (see `DocTarget.dateKept`).
+  datesKept: string[];
+}
+
+/// Patches that keep each document in step with its target: a renamed folder
+/// renames its event, a photo moved to another event folder follows it,
+/// numbers close up after a removal, and a date the old sync took from the
+/// upload time becomes the date taken. A title, alt or date an editor set is
+/// kept.
+export function planDocPatches(
   listing: DriveListing,
   docs: readonly GalleryDoc[],
-): PlannedPatch[] {
-  const labels = labelsFor(listing, docs);
+): DocPatchPlan {
+  const targets = targetsFor(listing, docs);
   const patches: PlannedPatch[] = [];
+  const datesKept: string[] = [];
 
   for (const doc of docs) {
-    const target = labels.get(doc._id);
+    const target = targets.get(doc._id);
     if (!target) continue;
 
+    if (target.dateKept) datesKept.push(doc._id);
     const set: PlannedPatch["set"] = {};
     if (doc.event !== target.folder.name) set.event = target.folder.name;
     if (doc.sourceFolder !== target.folder.id) {
@@ -201,9 +261,17 @@ export function planRenames(
     if (isGenerated(doc.alt) && doc.alt !== target.label) {
       set.alt = target.label;
     }
-    if (Object.keys(set).length > 0) patches.push({ docId: doc._id, set });
+    if (target.dateSource && target.date !== undefined) {
+      set.date = target.date;
+    }
+    if (Object.keys(set).length === 0) continue;
+    patches.push(
+      set.date === undefined
+        ? { docId: doc._id, set }
+        : { docId: doc._id, set, dateSource: target.dateSource },
+    );
   }
-  return patches;
+  return { patches, datesKept };
 }
 
 /// The document a planned import will create, before it has a label, so new
@@ -214,13 +282,6 @@ export function docForImport(planned: PlannedImport): GalleryDoc {
     sourceFileId: planned.file.id,
     sourceFolder: planned.folder.id,
     event: planned.folder.name,
-    date: importDate(planned.file),
+    date: planned.date,
   };
-}
-
-/// The `date` a new document gets: when the file was added to Drive, as the
-/// old Cloud Function did. Undefined when Drive's timestamp does not parse.
-export function importDate(file: DriveImage): string | undefined {
-  const time = Date.parse(file.createdTime);
-  return Number.isNaN(time) ? undefined : new Date(time).toISOString();
 }

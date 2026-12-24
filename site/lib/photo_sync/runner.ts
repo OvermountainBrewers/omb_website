@@ -9,12 +9,13 @@
 import type { DriveReader } from "./drive_reader.ts";
 import type { GalleryStore } from "./gallery_store.ts";
 import type { ImageConverter } from "./image_converter.ts";
+import type { DateSource } from "./date_taken.ts";
 import {
   docForImport,
-  importDate,
-  labelsFor,
-  planRenames,
+  planDocPatches,
   planSync,
+  targetsFor,
+  type DocPatchPlan,
 } from "./planner.ts";
 import { runPool } from "./pool.ts";
 import type { FileStatus, GalleryDoc, PlannedImport } from "./types.ts";
@@ -64,8 +65,15 @@ export interface SyncReport {
   /// Missing from the listing, but Drive did not confirm them gone.
   keptUnconfirmed: number;
   removeFailed: number;
+  /// Documents patched: a new title, alt, event, folder or date.
   renamed: number;
   renameFailed: boolean;
+  /// Of those, documents given the date the photo was taken in place of the
+  /// upload date an earlier sync stored, by where the date came from.
+  redated: Record<DateSource, number> & { total: number };
+  /// Documents that keep a date matching neither the upload time nor when
+  /// the photo was taken, because an editor set it.
+  datesKept: number;
   events: Record<string, EventReport>;
 }
 
@@ -78,6 +86,28 @@ function confirmedGone(status: FileStatus, eventFolderIds: Set<string>) {
   if (status.kind === "gone") return true;
   if (status.kind === "unknown") return false;
   return status.trashed || !status.parents.some((p) => eventFolderIds.has(p));
+}
+
+function emptyRedated(): SyncReport["redated"] {
+  return { total: 0, camera: 0, filename: 0, upload: 0, folder: 0 };
+}
+
+/// Fills in the patch counts, leaving out documents that are still to be
+/// imported (a dry run plans them alongside the existing ones).
+function countPatches(
+  report: SyncReport,
+  plan: DocPatchPlan,
+  skip: ReadonlySet<string>,
+): void {
+  const patches = plan.patches.filter((p) => !skip.has(p.docId));
+  report.renamed = patches.length;
+  report.redated = emptyRedated();
+  for (const patch of patches) {
+    if (!patch.dateSource) continue;
+    report.redated[patch.dateSource]++;
+    report.redated.total++;
+  }
+  report.datesKept = plan.datesKept.filter((id) => !skip.has(id)).length;
 }
 
 export async function runPhotoSync(deps: SyncDeps): Promise<SyncReport> {
@@ -111,6 +141,8 @@ export async function runPhotoSync(deps: SyncDeps): Promise<SyncReport> {
     removeFailed: 0,
     renamed: 0,
     renameFailed: false,
+    redated: emptyRedated(),
+    datesKept: 0,
     events: {},
   };
   for (const [name, counts] of Object.entries(plan.events)) {
@@ -132,14 +164,12 @@ export async function runPhotoSync(deps: SyncDeps): Promise<SyncReport> {
   const remainingDocs = docs.filter((d) => !removedIds.has(d._id));
   // New photos are numbered alongside the ones that stay.
   const afterImports = [...remainingDocs, ...plan.imports.map(docForImport)];
-  const labels = labelsFor(listing, afterImports);
+  const targets = targetsFor(listing, afterImports);
 
   if (dryRun) {
     const importIds = new Set(plan.imports.map((i) => i.docId));
     report.removed = toRemove.length;
-    report.renamed = planRenames(listing, afterImports).filter(
-      (patch) => !importIds.has(patch.docId),
-    ).length;
+    countPatches(report, planDocPatches(listing, afterImports), importIds);
     return report;
   }
 
@@ -160,7 +190,7 @@ export async function runPhotoSync(deps: SyncDeps): Promise<SyncReport> {
       report.remaining++;
       return;
     }
-    const label = labels.get(planned.docId)?.label;
+    const label = targets.get(planned.docId)?.label;
     const outcome = await importOne(deps, planned, label, now);
     const event = report.events[planned.folder.name];
     if (outcome === "imported") {
@@ -177,9 +207,9 @@ export async function runPhotoSync(deps: SyncDeps): Promise<SyncReport> {
   // 5. Numbers, titles, events and moves, from what is in the gallery now.
   try {
     const current = await store.listSyncedDocs();
-    const patches = planRenames(listing, current);
-    await store.applyPatches(patches);
-    report.renamed = patches.length;
+    const patchPlan = planDocPatches(listing, current);
+    await store.applyPatches(patchPlan.patches);
+    countPatches(report, patchPlan, new Set());
   } catch (error) {
     report.renameFailed = true;
     console.error("Photo sync: renumbering failed:", error);
@@ -208,7 +238,7 @@ async function importOne(
       title: label,
       alt: label,
       event: folder.name,
-      date: importDate(file) ?? new Date(now()).toISOString(),
+      date: planned.date ?? new Date(now()).toISOString(),
       sourceFolder: folder.id,
       sourceFileId: file.id,
       assetId,

@@ -15,6 +15,14 @@ export const memberType = defineType({
       validation: required,
     }),
     defineField({
+      name: 'inactive',
+      title: 'Inactive',
+      type: 'boolean',
+      description:
+        'Turn this on when someone leaves the club. They no longer show on the Members page, but everything here is kept. Turn it off if they rejoin.',
+      initialValue: false,
+    }),
+    defineField({
       name: 'officerPosition',
       title: 'Officer Position',
       type: 'string',
