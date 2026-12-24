@@ -3,6 +3,7 @@
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { SanityImage } from "@/components/ui/sanity-image";
 import { GalleryImage } from "@/lib/sanity/sanity.endpoints";
+import { formatPhotoDate } from "@/lib/gallery/format_date";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
@@ -112,7 +113,7 @@ export function ClientImageModal({
             {images[currentIndex].title}
           </h3>
           <p className="text-sm text-muted-foreground">
-            {new Date(images[currentIndex].date).toLocaleDateString()}
+            {formatPhotoDate(images[currentIndex].date)}
           </p>
         </div>
       </DialogContent>
