@@ -10,13 +10,23 @@ export const SITE_NAME = "Overmountain Brewers";
 export const SITE_DESCRIPTION =
   "Overmountain Brewers is a homebrew club in Abingdon, Virginia. We make beer, wine, mead and cider, and we teach each other how.";
 
+/// The card shown when a link is shared, drawn by app/opengraph-image.tsx.
+export const SOCIAL_CARD = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: "Overmountain Brewers: layered ridgelines in beer colors, from pale straw to stout",
+};
+
 /// The link preview fields every page shares. A page's own openGraph
-/// replaces the layout's whole object, so pageMetadata spreads this in.
+/// replaces the layout's whole object, the card included, so pageMetadata
+/// spreads this in.
 export const siteOpenGraph = {
   type: "website",
   siteName: SITE_NAME,
   locale: "en_US",
-} as const;
+  images: [SOCIAL_CARD],
+} satisfies Metadata["openGraph"];
 
 interface PageMetadataInput {
   /** The page's own title: "Members". The site name is added. */
