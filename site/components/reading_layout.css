@@ -1,0 +1,117 @@
+/*
+ * The reading layout (components/reading_layout.tsx): a CMS document read at
+ * length. It styles whatever the editor wrote by its shape, so a page with no
+ * headings is one calm column and a page with no list loses nothing.
+ *
+ * The article's own type (sizes, colours, links) is the site's article type in
+ * tailwind.config.ts; this file only arranges it.
+ */
+
+/* The lead: the opening paragraph, larger and in full foreground. */
+.reading-layout > article > p:first-child {
+  font-size: 1.25rem;
+  line-height: 1.6;
+  color: hsl(var(--foreground));
+  text-wrap: pretty;
+}
+
+/* After the document: in the article's text size, so 68ch is the same
+   measure, and lined up with its text column. */
+.reading-layout-footer {
+  max-width: 68ch;
+  margin-inline: auto;
+  margin-top: 4rem;
+  font-size: 1.125rem;
+}
+
+/* A numbered list as a sequence of steps: big orange numerals in the display
+   face, on ruled rows, as in the homepage's "Come to a meeting". */
+.reading-layout ol {
+  counter-reset: reading-step;
+  list-style: none;
+  padding-inline-start: 0;
+  border-top: 1px solid hsl(var(--border));
+}
+
+.reading-layout ol > li {
+  counter-increment: reading-step;
+  position: relative;
+  margin-block: 0;
+  padding-block: 1.25rem;
+  padding-inline-start: 3.5rem;
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.reading-layout ol > li::before {
+  content: counter(reading-step);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 1.15rem;
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: hsl(var(--primary));
+}
+
+/* Editors often end an item with a stray line break. */
+.reading-layout ol > li > br:last-child {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .reading-layout > article > p:first-child {
+    font-size: 1.5rem;
+    line-height: 1.55;
+  }
+
+  .reading-layout ol > li {
+    padding-inline-start: 4.5rem;
+  }
+
+  .reading-layout ol > li::before {
+    font-size: 3rem;
+  }
+}
+
+/*
+ * Wide screens: headings hang in a column of their own to the left of the
+ * text, so the document's outline reads at a glance. A grid, not floats: the
+ * heading and the block after it share a row, and every margin is set here,
+ * since margins do not collapse in a grid.
+ */
+@media (min-width: 1024px) {
+  /* Headings start at the page column's edge, under the page title; the
+     text keeps its measure in the middle when there is room. The footer
+     shares the grid so it lines up with the text. */
+  .reading-layout > article,
+  .reading-layout-footer {
+    display: grid;
+    grid-template-columns: minmax(13rem, 1fr) minmax(0, 68ch) minmax(0, 1fr);
+    column-gap: 4rem;
+    max-width: none;
+  }
+
+  .reading-layout-footer > * {
+    grid-column: 2;
+  }
+
+  .reading-layout > article > * {
+    grid-column: 2;
+    margin-block: 0 1.25em;
+  }
+
+  .reading-layout > article > h2 {
+    grid-column: 1;
+    font-size: 1.875rem;
+    line-height: 1.1;
+    margin: 0;
+    padding-top: 0.15em;
+  }
+
+  /* Each heading opens a new part: room above it and its first block. */
+  .reading-layout > article > h2:not(:first-child),
+  .reading-layout > article > h2:not(:first-child) + * {
+    margin-top: 3.5rem;
+  }
+}
