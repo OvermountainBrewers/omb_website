@@ -6,9 +6,9 @@ import { containerStyle } from "@/components/section";
 import { SanityImage } from "@/components/ui/sanity-image";
 import { DISCORD_INVITE_URL } from "@/lib/club";
 import { formatEasternDate } from "@/lib/dates";
+import { pageMetadata } from "@/lib/metadata";
 import { getPosts, type Post } from "@/lib/sanity/sanity.endpoints";
 import { cn } from "@/lib/utils";
-import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
   title: "Learn",

@@ -1,7 +1,6 @@
 import typography from "@tailwindcss/typography";
 import type { Config } from "tailwindcss";
 import animate from "tailwindcss-animate";
-const black = "20 14.3% 4.1%";
 
 const config = {
   darkMode: "class",
@@ -21,21 +20,6 @@ const config = {
     },
     extend: {
       colors: {
-        paleYellow: {
-          DEFAULT: "hsl(50, 100%, 70%)",
-          foreground: `hsl(${black})`,
-          background: `hsl(${black})`,
-        },
-        paleGreen: {
-          DEFAULT: "hsl(120, 100%, 70%)",
-          foreground: `hsl(${black})`,
-          background: `hsl(${black})`,
-        },
-        paleBlue: {
-          DEFAULT: "hsl(200, 100%, 70%)",
-          foreground: `hsl(${black})`,
-          background: `hsl(${black})`,
-        },
         beer: {
           pale: "var(--beer-pale)",
           gold: "var(--beer-gold)",

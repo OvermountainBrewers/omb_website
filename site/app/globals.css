@@ -4,41 +4,6 @@
    its prose customisations from the JS config's `typography` key. */
 @config "../tailwind.config.ts";
 
-@utility scrollbar-none {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
-  &::-webkit-scrollbar {
-    display: none; /* Chrome, Safari and Opera */
-  }
-}
-
-@utility mask-fade-edges {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 2%,
-    black 98%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 2%,
-    black 98%,
-    transparent 100%
-  );
-}
-
-@utility mask-fade-left {
-  mask-image: linear-gradient(to right, transparent, black 2%);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 2%);
-}
-
-@utility mask-fade-right {
-  mask-image: linear-gradient(to right, black 98%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, black 98%, transparent 100%);
-}
-
 @layer base {
   /* The site's colours. Dark only: there is no light theme, so there is one
      set, and <html class="dark"> stays only for `dark:` utilities such as

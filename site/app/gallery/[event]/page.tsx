@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/metadata";
 import { notFound } from "next/navigation";
 import {
   getGalleryAlbums,
@@ -8,6 +7,7 @@ import {
 import { photoCount } from "@/lib/gallery/albums";
 import { handWrittenTitle, photoAlt } from "@/lib/gallery/event_names";
 import { formatEasternDate } from "@/lib/dates";
+import { pageMetadata } from "@/lib/metadata";
 import { EventHeader } from "./event_header";
 import { EventNav } from "./event_nav";
 import { EventPhotos, type ViewerPhoto } from "./event_photos";

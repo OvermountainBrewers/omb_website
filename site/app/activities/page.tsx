@@ -1,10 +1,10 @@
 import { PageHeader } from "@/components/page_header";
 import { containerStyle } from "@/components/section";
+import { pageMetadata } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 import { getActivityPlan } from "@/lib/sanity/sanity.endpoints";
 import { ComingUp } from "./coming_up";
 import { PastLog } from "./past_log";
-import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
   title: "Activities",
