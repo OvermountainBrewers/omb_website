@@ -82,6 +82,29 @@ doesn't. Don't add a variant prop to bend one to fit; build the other thing.
   blur-up and its hotspot. Crop by giving the image an aspect ratio and
   `object-cover`; the hotspot keeps the subject in frame.
 
+## The gallery
+
+- **Grouping and names** come from `lib/gallery/`: `toAlbums` groups photos
+  by their Drive folder, newest event first, and `eventTitle` turns a folder
+  name into what people read ("2012_03_17" is "March 17, 2012",
+  "Thirsty Orange_2024" is "Thirsty Orange 2024"). The photo sync reads
+  folder names with the same parser.
+- **Addresses**: each event is `/gallery/<slug>`. When two events would share
+  a slug, the older keeps it and the newer gets `-2`, so a new event never
+  takes an old address. An open photo is `#photo-<document id>`, which stays
+  right when the sync adds photos; "12 / 39" is display only.
+- **Covers**: the photo marked "Use as the event's cover" (the newest, if
+  several are), else the first marked "Show on the homepage", else the middle
+  photo. Fix a weak cover in the CMS, not in code.
+- **Justified rows** (`app/gallery/justified.ts`) keep every photo at its own
+  proportions with CSS alone, so nothing moves as photos load. The index and
+  the event pages both use them; on phones the index switches to one
+  full-width cover per row.
+- **The viewer** (`app/gallery/[event]/photo_viewer.tsx`) is a Radix Dialog:
+  arrow keys, swipe, Escape, Back, and focus returned to the photo you ended
+  on. Captions show only a title someone wrote, never a generated
+  "2012_03_17 - Photo 4".
+
 ## Avoid
 
 Card grids, gradient text, glassmorphism, small uppercase labels above

@@ -3,19 +3,18 @@
 /// the reader's browser is in. The locale is pinned too, so the server and
 /// the browser render the same text.
 
-// The zone lives with the gallery's clock code; lib/gallery/format_date.ts
-// still formats photo dates on its own and is due to fold into this module.
-import { CLUB_TIME_ZONE as TIME_ZONE } from "./gallery/eastern_time.ts";
+/// The club's own clock.
+export const CLUB_TIME_ZONE = "America/New_York";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
-  timeZone: TIME_ZONE,
+  timeZone: CLUB_TIME_ZONE,
   year: "numeric",
   month: "long",
   day: "numeric",
 });
 
 const dateTimeFormat = new Intl.DateTimeFormat("en-US", {
-  timeZone: TIME_ZONE,
+  timeZone: CLUB_TIME_ZONE,
   weekday: "long",
   year: "numeric",
   month: "long",
@@ -24,23 +23,30 @@ const dateTimeFormat = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
 });
 
-/// "November 21, 2026".
-export function formatEasternDate(iso: string): string {
-  return dateFormat.format(new Date(iso));
+function instant(iso: string | null | undefined): number {
+  return iso ? Date.parse(iso) : NaN;
 }
 
-/// "Thursday, January 14, 2027 at 6:30 PM".
-export function formatEasternDateTime(iso: string): string {
-  return dateTimeFormat.format(new Date(iso));
+/// "November 21, 2026", or an empty string if `iso` is missing or not a date.
+export function formatEasternDate(iso: string | null | undefined): string {
+  const time = instant(iso);
+  return Number.isNaN(time) ? "" : dateFormat.format(time);
+}
+
+/// "Thursday, January 14, 2027 at 6:30 PM", or an empty string if `iso` is
+/// missing or not a date.
+export function formatEasternDateTime(iso: string | null | undefined): string {
+  const time = instant(iso);
+  return Number.isNaN(time) ? "" : dateTimeFormat.format(time);
 }
 
 const monthFormat = new Intl.DateTimeFormat("en-US", {
-  timeZone: TIME_ZONE,
+  timeZone: CLUB_TIME_ZONE,
   month: "long",
 });
 
 const yearFormat = new Intl.DateTimeFormat("en-US", {
-  timeZone: TIME_ZONE,
+  timeZone: CLUB_TIME_ZONE,
   year: "numeric",
 });
 
@@ -55,7 +61,7 @@ export function easternYear(iso: string): number {
 }
 
 const monthDayFormat = new Intl.DateTimeFormat("en-US", {
-  timeZone: TIME_ZONE,
+  timeZone: CLUB_TIME_ZONE,
   month: "long",
   day: "numeric",
 });

@@ -29,6 +29,19 @@ test("formats a date and time in Eastern time across daylight saving", () => {
   );
 });
 
+test("shows the Eastern day of a photo taken late in the evening", () => {
+  // 9pm on March 17 in Eastern time, already March 18 in UTC.
+  assert.equal(formatEasternDate("2012-03-18T01:00:00Z"), "March 17, 2012");
+  assert.equal(formatEasternDate("2012-03-17T16:00:00.000Z"), "March 17, 2012");
+});
+
+test("shows nothing for a missing or broken date", () => {
+  for (const value of [undefined, null, "", "soon"]) {
+    assert.equal(formatEasternDate(value), "");
+    assert.equal(formatEasternDateTime(value), "");
+  }
+});
+
 test("names the month and year in Eastern time, not UTC", () => {
   // 03:00 UTC on New Year's Day is still New Year's Eve in Abingdon.
   assert.equal(formatEasternMonth("2026-01-01T03:00:00.000Z"), "December");
