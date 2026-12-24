@@ -3,7 +3,9 @@
 /// the reader's browser is in. The locale is pinned too, so the server and
 /// the browser render the same text.
 
-const TIME_ZONE = "America/New_York";
+// The zone lives with the gallery's clock code; lib/gallery/format_date.ts
+// still formats photo dates on its own and is due to fold into this module.
+import { CLUB_TIME_ZONE as TIME_ZONE } from "./gallery/eastern_time.ts";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: TIME_ZONE,
