@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { notFound } from "next/navigation";
 import {
   getGalleryAlbums,
@@ -37,10 +38,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const share = new URL(album.cover.image.url);
   share.searchParams.set("w", "1200");
   share.searchParams.set("h", "1200");
-  return {
-    title: { absolute: `${album.title} | Gallery | Overmountain Brewers` },
+  const metadata = pageMetadata({
+    title: `${album.title} | Gallery`,
     description: `${photoCount(album.images.length)} from ${album.title}, an Overmountain Brewers event.`,
-    openGraph: { images: [{ url: share.toString() }] },
+    path: `/gallery/${album.slug}`,
+  });
+  return {
+    ...metadata,
+    openGraph: { ...metadata.openGraph, images: [{ url: share.toString() }] },
   };
 }
 

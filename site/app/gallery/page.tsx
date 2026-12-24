@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { PageHeader } from "@/components/page_header";
 import { getGalleryAlbums } from "@/lib/sanity/sanity.endpoints";
 import { photoCount } from "@/lib/gallery/albums";
 import { AlbumIndex } from "./album_index";
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "Gallery | Overmountain Brewers",
-  },
+export const metadata: Metadata = pageMetadata({
+  title: "Photo Gallery",
   description:
-    "Browse photos from our brewery events, tastings, and community gatherings.",
-};
+    "Photos from Overmountain Brewers events: brew days, tastings, festivals and meetings.",
+  path: "/gallery",
+});
 
 export default async function Page() {
   const albums = await getGalleryAlbums();
