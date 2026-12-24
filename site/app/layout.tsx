@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/navbar";
-import { Inter } from "next/font/google";
+import { Footer } from "@/components/footer";
+import { Big_Shoulders, Inter } from "next/font/google";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -16,10 +17,19 @@ export const metadata: Metadata = {
   description: "Abingdon Virginia's brew club",
 };
 
-// Loaded once, as the variable the Tailwind `font-sans` stack reads.
+// Text: Inter, as the variable the Tailwind `font-sans` stack reads.
 const fontSans = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
+});
+
+// Headings: Big Shoulders, a condensed grotesque drawn for city signage, read
+// by `font-display`. Variable, so every heading weight comes from one file;
+// its optical-size axis tightens the big sizes. Why this face: site/DESIGN.md.
+const fontDisplay = Big_Shoulders({
+  subsets: ["latin"],
+  variable: "--font-display",
+  axes: ["opsz"],
 });
 
 export default function RootLayout({
@@ -30,26 +40,15 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={cn("bg-background font-sans antialiased", fontSans.variable)}
+        className={cn(
+          "flex min-h-svh flex-col bg-background font-sans antialiased",
+          fontSans.variable,
+          fontDisplay.variable,
+        )}
       >
         <Navbar />
         {children}
-        <footer className="w-full py-6 border-t border-border/40 mt-auto">
-          <div className="container flex flex-col items-center justify-between gap-4 md:flex-row">
-            <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} Overmountain Brewers. All rights
-              reserved.
-            </p>
-            <nav>
-              <a
-                href="/contact"
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Contact Us
-              </a>
-            </nav>
-          </div>
-        </footer>
+        <Footer />
       </body>
     </html>
   );
