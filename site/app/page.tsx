@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   getHomePhotos,
   getNextEvent,
@@ -10,6 +11,9 @@ import { LatestPosts } from "./_home/latest_posts";
 import { Meetings } from "./_home/meetings";
 import { Photos } from "./_home/photos";
 import { Story } from "./_home/story";
+
+// The homepage is its own canonical; the layout no longer sets one for all.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Page() {
   const [nextEvent, { story, photos }, posts] = await Promise.all([
