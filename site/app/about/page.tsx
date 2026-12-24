@@ -1,26 +1,49 @@
-import { Metadata } from "next";
-import { getAbout as getContent } from "@/lib/sanity/sanity.endpoints";
+import { ArrowLink } from "@/components/arrow_link";
+import { PageHeader } from "@/components/page_header";
+import { ReadingLayout } from "@/components/reading_layout";
+import { Section } from "@/components/section";
 import StyledText from "@/components/styled_text";
-import Main from "@/components/main";
-import { StyledArticle } from "@/components/styled_article";
-import { H1 } from "@/components/typography";
+import { pageMetadata } from "@/lib/metadata";
+import { getAbout } from "@/lib/sanity/sanity.endpoints";
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "About | Overmountain Brewers",
-  },
-  description: "About Overmountain Brewers",
-};
+export const metadata = pageMetadata({
+  title: "About",
+  description:
+    "Who Overmountain Brewers are, how a club meeting runs, and where the club came from.",
+  path: "/about",
+});
 
 export default async function Page() {
-  const content = await getContent();
+  const { body } = await getAbout();
 
   return (
-    <Main>
-      <StyledArticle id="about">
-        <H1>About</H1>
-        {StyledText({ value: content.body })}
-      </StyledArticle>
-    </Main>
+    <main>
+      <PageHeader title="About" />
+      <Section className="pt-8 md:pt-0">
+        <ReadingLayout footer={<Onward />}>
+          {body.length > 0 ? (
+            StyledText({ value: body })
+          ) : (
+            <p>
+              We&apos;re rewriting this page. In the meantime, the members page
+              shows who we are.
+            </p>
+          )}
+        </ReadingLayout>
+      </Section>
+    </main>
+  );
+}
+
+function Onward() {
+  return (
+    <nav
+      aria-label="More about the club"
+      className="flex flex-wrap gap-x-10 gap-y-4 border-t border-border pt-8"
+    >
+      <ArrowLink href="/members">Meet the members</ArrowLink>
+      <ArrowLink href="/meeting-minutes">Read the meeting minutes</ArrowLink>
+      <ArrowLink href="/contact">Get in touch</ArrowLink>
+    </nav>
   );
 }

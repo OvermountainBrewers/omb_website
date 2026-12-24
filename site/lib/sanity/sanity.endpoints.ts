@@ -144,10 +144,9 @@ function getMemberFromSanityMember(member: SanityMember): Member {
   return member.picture?.ref
     ? {
         ...member,
-        picture: buildImageWithHotspot(member.picture, {
-          width: 200,
-          height: 200,
-        }),
+        // Full size: the members page shows officers large, and next/image
+        // serves each place the width it needs.
+        picture: buildImageWithHotspot(member.picture),
       }
     : (member as Member);
 }

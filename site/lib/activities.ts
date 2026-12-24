@@ -1,4 +1,4 @@
-import { easternWallTime } from "./gallery/eastern_time.ts";
+import { groupByEasternYear, type YearGroup } from "./by_year.ts";
 import type { SanityBrew, SanityEvent } from "./sanity/sanity.types";
 
 /// One thing on the club's calendar: a meeting or other event, or a brew.
@@ -63,19 +63,9 @@ export function planActivities(
   };
 }
 
-export interface ActivityYear {
-  year: number;
-  activities: Activity[];
-}
+export type ActivityYear = YearGroup<Activity>;
 
 /// Groups activities by their year in Eastern time, keeping their order.
 export function groupByYear(activities: readonly Activity[]): ActivityYear[] {
-  const years: ActivityYear[] = [];
-  for (const activity of activities) {
-    const year = easternWallTime(Date.parse(activity.at)).year;
-    const last = years.at(-1);
-    if (last?.year === year) last.activities.push(activity);
-    else years.push({ year, activities: [activity] });
-  }
-  return years;
+  return groupByEasternYear(activities, (activity) => activity.at);
 }

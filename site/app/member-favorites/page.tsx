@@ -1,29 +1,25 @@
-import { Metadata } from "next";
-import { getPosts as getContent } from "@/lib/sanity/sanity.endpoints";
-import { H1, H2, P } from "@/components/typography";
-import { Card } from "@/components/card";
-import Main from "@/components/main";
+import { ArrowLink } from "@/components/arrow_link";
+import { PageHeader } from "@/components/page_header";
+import { Section } from "@/components/section";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "About",
-  },
-  description: "About Overmountain Brewers",
-};
-export default async function Page() {
-  const content = await getContent();
+export const metadata = pageMetadata({
+  title: "Member Favorites",
+  description:
+    "Beers, breweries and recipes the members of Overmountain Brewers love. Coming soon.",
+  path: "/member-favorites",
+});
 
+export default function Page() {
   return (
-    <Main>
-      <H1>Member Favorites</H1>
-      <section id="member-favorites">
-        {
-          <Card key={"member-favorites"}>
-            <H2>{"Under Construction"}</H2>
-            <P>{"Check Back Soon!"}</P>
-          </Card>
-        }
-      </section>
-    </Main>
+    <main>
+      <PageHeader
+        title="Member Favorites"
+        intro={<p>We&apos;re still putting this list together.</p>}
+      />
+      <Section className="pt-8 md:pt-0">
+        <ArrowLink href="/members">Meet the members in the meantime</ArrowLink>
+      </Section>
+    </main>
   );
 }
