@@ -201,6 +201,9 @@ you add a query or a `->`, add the matching tag there.
 
 If a webhook call is missed or fails, the page refreshes on its own once its one-hour cache runs out.
 
+If Sanity can't be reached during a refresh, the site keeps serving the last good page and tries again. This works only
+because a failed query throws: don't catch it and return an empty result.
+
 ### Sanity CMS
 
 The CMS is built using Sanity Studio v7 and provides a structured content management system for the website.

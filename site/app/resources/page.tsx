@@ -16,11 +16,8 @@ export const metadata = pageMetadata({
 });
 
 export default async function Page() {
-  const resources = await getResources();
-  const links = resources?.links ?? [];
-  const downloads = (resources?.resources ?? []).filter(
-    (resource) => resource.fileUrl,
-  );
+  const { links, resources } = await getResources();
+  const downloads = resources.filter((resource) => resource.fileUrl);
 
   return (
     <main>

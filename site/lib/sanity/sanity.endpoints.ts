@@ -97,6 +97,11 @@ const TAGS = {
 const DEFAULT_PARAMS = {} as QueryParams;
 const DEFAULT_TAGS = [] as string[];
 
+/// Every page's content comes through here. A failed request throws, and no
+/// caller may catch it and return "nothing": Next would then store the empty
+/// page (or a 404) over the good one. When the render fails instead, Next
+/// keeps serving the last good page and tries again soon, and a build stops
+/// rather than publishing empty pages.
 export async function clientFetch<QueryResponse>({
   query,
   params = DEFAULT_PARAMS,
@@ -130,9 +135,9 @@ export async function getAbout(): Promise<SanityAbout> {
   const abouts = await clientFetch<SanityAbout[]>({
     query: aboutQuery,
     tags: TAGS.about,
-  }).catch((err) => console.error(err));
+  });
 
-  return abouts && abouts.length ? abouts[0] : { body: [] };
+  return abouts[0] ?? { body: [] };
 }
 
 /// The member object with the picture field converted to a SanityImageWithHotspot.
@@ -155,13 +160,9 @@ export async function getAllMembers(): Promise<Member[]> {
   const members = await clientFetch<SanityMember[]>({
     query: membersQuery,
     tags: TAGS.members,
-  }).catch((err) => console.error(err));
+  });
 
-  const processedMembers: Member[] | undefined = members?.map((member) =>
-    getMemberFromSanityMember(member),
-  );
-
-  return processedMembers || [];
+  return members.map(getMemberFromSanityMember);
 }
 
 interface Author extends Omit<SanityAuthor, "picture"> {
@@ -196,12 +197,9 @@ export async function getMeetingMinutes(): Promise<MeetingMinutes[]> {
   const meetingMinutes = await clientFetch<SanityMeetingMinutes[]>({
     query: meetingMinutesQuery,
     tags: TAGS.meetingMinutes,
-  }).catch((err) => console.error(err));
+  });
 
-  const processedMeetingMinutes: MeetingMinutes[] | undefined =
-    meetingMinutes?.map(getMeetingMinutesFromSanityMeetingMinutes);
-
-  return processedMeetingMinutes || [];
+  return meetingMinutes.map(getMeetingMinutesFromSanityMeetingMinutes);
 }
 
 export interface Post extends Omit<SanityPost, "author" | "coverImage"> {
@@ -284,11 +282,9 @@ export async function getPosts(): Promise<Post[]> {
   const posts = await clientFetch<SanityPost[]>({
     query: postsQuery,
     tags: TAGS.posts,
-  }).catch((err) => console.error(err));
+  });
 
-  const processedPosts: Post[] | undefined = posts?.map(getPostFromSanityPost);
-
-  return processedPosts || [];
+  return posts.map(getPostFromSanityPost);
 }
 
 export async function getPostBySlug(slug: string): Promise<Post | null> {
@@ -296,7 +292,7 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
     query: postBySlugQuery,
     params: { slug },
     tags: TAGS.posts,
-  }).catch((err) => console.error(err));
+  });
 
   const processedPost = post ? getPostFromSanityPost(post) : null;
 
@@ -320,7 +316,7 @@ export async function getMeetingMinutesBySlug(
     query: meetingMinutesBySlugQuery,
     params: { slug },
     tags: TAGS.meetingMinutes,
-  }).catch((err) => console.error(err));
+  });
 
   const processedMeetingMinutes = meetingMinutes
     ? getMeetingMinutesFromSanityMeetingMinutes(meetingMinutes)
@@ -330,12 +326,10 @@ export async function getMeetingMinutesBySlug(
 }
 
 export async function getEvents(): Promise<SanityEvent[]> {
-  const events = await clientFetch<SanityEvent[]>({
+  return clientFetch<SanityEvent[]>({
     query: eventsQuery,
     tags: TAGS.events,
-  }).catch((err) => console.error(err));
-
-  return events || [];
+  });
 }
 
 export interface Brew extends Omit<SanityBrew, "brewer"> {
@@ -346,14 +340,12 @@ export async function getAllBrews(): Promise<Brew[]> {
   const brews = await clientFetch<SanityBrew[]>({
     query: brewsQuery,
     tags: TAGS.brews,
-  }).catch((err) => console.error(err));
+  });
 
-  const processedBrews: Brew[] | undefined = brews?.map((brew) => ({
+  return brews.map((brew) => ({
     ...brew,
     brewer: getMemberFromSanityMember(brew.brewer),
   }));
-
-  return processedBrews || [];
 }
 
 interface Activities {
@@ -361,21 +353,17 @@ interface Activities {
   events: SanityEvent[];
 }
 
-export async function getActivities(): Promise<Activities | void> {
-  const activities = await clientFetch<Activities>({
+export async function getActivities(): Promise<Activities> {
+  return clientFetch<Activities>({
     query: activitiesQuery,
     tags: TAGS.activities,
-  }).catch((err) => console.error(err));
-
-  return activities;
+  });
 }
 
 /// The club's calendar split at the moment the page renders: what is coming
 /// up and what is over.
 export async function getActivityPlan(): Promise<ActivityPlan> {
-  const activities = await getActivities();
-
-  return planActivities(activities ?? {}, Date.now());
+  return planActivities(await getActivities(), Date.now());
 }
 
 /// The soonest event that has not happened yet, as of when the page renders.
@@ -388,13 +376,11 @@ interface Resources {
   resources: SanityResource[];
 }
 
-export async function getResources(): Promise<Resources | void> {
-  const resources = await clientFetch<Resources>({
+export async function getResources(): Promise<Resources> {
+  return clientFetch<Resources>({
     query: allResourcesQuery,
     tags: TAGS.resources,
-  }).catch((err) => console.error(err));
-
-  return resources;
+  });
 }
 
 export interface GalleryImage extends Omit<SanityGalleryImage, "image"> {
@@ -407,9 +393,9 @@ export async function getGalleryAlbums(): Promise<Album<GalleryImage>[]> {
   const photos = await clientFetch<SanityGalleryImage[]>({
     query: galleryPhotosQuery,
     tags: TAGS.galleryImages,
-  }).catch((err) => console.error(err));
+  });
 
-  return toAlbums(photos?.map(toGalleryImage) ?? []);
+  return toAlbums(photos.map(toGalleryImage));
 }
 
 function toGalleryImage(galleryImage: SanityGalleryImage): GalleryImage {
@@ -428,10 +414,10 @@ export async function getHomePhotos(): Promise<HomePhotos<GalleryImage>> {
   }>({
     query: homePhotosQuery,
     tags: TAGS.galleryImages,
-  }).catch((err) => console.error(err));
+  });
 
   return splitHomePhotos(
-    result?.featured.map(toGalleryImage) ?? [],
-    result?.latest.map(toGalleryImage) ?? [],
+    result.featured.map(toGalleryImage),
+    result.latest.map(toGalleryImage),
   );
 }
