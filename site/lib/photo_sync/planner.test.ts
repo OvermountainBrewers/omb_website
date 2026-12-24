@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { SyncAborted } from "./errors.ts";
-import { docIdFor, planRenames, planSync } from "./planner.ts";
+import { docIdFor, planDocPatches, planSync } from "./planner.ts";
 import { docFor, folder, image, listing } from "./test_fixtures.ts";
 
 describe("planSync", () => {
@@ -134,16 +134,16 @@ describe("planSync", () => {
     const plan = planSync(listing(event), docs);
     assert.equal(plan.imports.length, 0);
     assert.equal(plan.removalCandidates.length, 0);
-    assert.deepEqual(planRenames(listing(event), docs), []);
+    assert.deepEqual(planDocPatches(listing(event), docs), []);
   });
 });
 
-describe("planRenames", () => {
+describe("planDocPatches", () => {
   it("numbers photos by date within their event", () => {
     const early = image({ createdTime: "2026-01-01T10:00:00Z" });
     const late = image({ createdTime: "2026-01-01T12:00:00Z" });
     const event = folder("Picnic", [late, early]);
-    const patches = planRenames(listing(event), [
+    const patches = planDocPatches(listing(event), [
       docFor(late, event, 1),
       docFor(early, event, 2),
     ]);
@@ -156,7 +156,7 @@ describe("planRenames", () => {
   it("keeps a title or alt an editor typed", () => {
     const a = image();
     const event = folder("Picnic", [a]);
-    const patches = planRenames(listing(event), [
+    const patches = planDocPatches(listing(event), [
       docFor(a, folder("Old Name", [a], event.id), 1, {
         title: "Our first batch of cider",
       }),
@@ -172,7 +172,7 @@ describe("planRenames", () => {
   it("follows a renamed folder", () => {
     const a = image();
     const event = folder("Spring Picnic", [a], "f1");
-    const patches = planRenames(listing(event), [
+    const patches = planDocPatches(listing(event), [
       docFor(a, folder("Picnic", [a], "f1"), 1),
     ]);
     assert.deepEqual(patches[0].set, {
@@ -186,7 +186,7 @@ describe("planRenames", () => {
     const a = image();
     const from = folder("A", [], "fa");
     const to = folder("B", [a], "fb");
-    const patches = planRenames(listing(from, to), [docFor(a, from, 1)]);
+    const patches = planDocPatches(listing(from, to), [docFor(a, from, 1)]);
     assert.deepEqual(patches[0].set, {
       event: "B",
       sourceFolder: "fb",
@@ -199,7 +199,7 @@ describe("planRenames", () => {
     const listed = image();
     const unlisted = image();
     const event = folder("A", [listed]);
-    const patches = planRenames(listing(event), [
+    const patches = planDocPatches(listing(event), [
       docFor(listed, event, 1),
       docFor(unlisted, event, 9),
     ]);

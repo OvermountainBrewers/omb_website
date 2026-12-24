@@ -135,13 +135,23 @@ function byDateThenId(a: GalleryDoc, b: GalleryDoc): number {
   return a._id < b._id ? -1 : a._id > b._id ? 1 : 0;
 }
 
-/// Where each document belongs and what its generated label is: its file's
-/// current event folder, numbered by date within that folder. Documents
-/// whose file is not in the listing are left out.
-export function labelsFor(
+/// What one synced document should look like: its file's current event
+/// folder, its date, and its generated label, numbered by date within that
+/// folder.
+export interface DocTarget {
+  folder: { id: string; name: string };
+  date: string | undefined;
+  label: string;
+}
+
+/// The target state of every document whose file is in the listing.
+/// Documents whose file is not listed are left out. Everything a run patches
+/// is decided here, in one pass, so numbering is worked out from the dates the
+/// documents will have and one run is enough.
+export function targetsFor(
   listing: DriveListing,
   docs: readonly GalleryDoc[],
-): Map<string, { folder: { id: string; name: string }; label: string }> {
+): Map<string, DocTarget> {
   const folderOfFile = new Map<string, EventFolder>();
   for (const folder of listing.folders) {
     for (const image of folder.images) folderOfFile.set(image.id, folder);
@@ -156,38 +166,36 @@ export function labelsFor(
     else docsByFolder.set(folder, [doc]);
   }
 
-  const labels = new Map<
-    string,
-    { folder: { id: string; name: string }; label: string }
-  >();
+  const targets = new Map<string, DocTarget>();
   for (const [folder, folderDocs] of docsByFolder) {
     [...folderDocs].sort(byDateThenId).forEach((doc, index) => {
-      labels.set(doc._id, {
+      targets.set(doc._id, {
         folder: { id: folder.id, name: folder.name },
+        date: doc.date,
         label: generatedLabel(folder.name, index + 1),
       });
     });
   }
-  return labels;
+  return targets;
 }
 
 function isGenerated(text: string | undefined): boolean {
   return !text || GENERATED_LABEL.test(text);
 }
 
-/// Patches that keep titles, alts, events and source folders in step with
-/// Drive: a renamed folder renames its event, a photo moved to another event
-/// folder follows it, and numbers close up after a removal. A title or alt an
-/// editor typed is kept. Only documents that really change are returned.
-export function planRenames(
+/// Patches that keep each document in step with its target: a renamed folder
+/// renames its event, a photo moved to another event folder follows it, and
+/// numbers close up after a removal. A title or alt an editor typed is kept.
+/// Only documents that really change are returned.
+export function planDocPatches(
   listing: DriveListing,
   docs: readonly GalleryDoc[],
 ): PlannedPatch[] {
-  const labels = labelsFor(listing, docs);
+  const targets = targetsFor(listing, docs);
   const patches: PlannedPatch[] = [];
 
   for (const doc of docs) {
-    const target = labels.get(doc._id);
+    const target = targets.get(doc._id);
     if (!target) continue;
 
     const set: PlannedPatch["set"] = {};

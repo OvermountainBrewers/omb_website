@@ -12,9 +12,9 @@ import type { ImageConverter } from "./image_converter.ts";
 import {
   docForImport,
   importDate,
-  labelsFor,
-  planRenames,
+  planDocPatches,
   planSync,
+  targetsFor,
 } from "./planner.ts";
 import { runPool } from "./pool.ts";
 import type { FileStatus, GalleryDoc, PlannedImport } from "./types.ts";
@@ -132,12 +132,12 @@ export async function runPhotoSync(deps: SyncDeps): Promise<SyncReport> {
   const remainingDocs = docs.filter((d) => !removedIds.has(d._id));
   // New photos are numbered alongside the ones that stay.
   const afterImports = [...remainingDocs, ...plan.imports.map(docForImport)];
-  const labels = labelsFor(listing, afterImports);
+  const targets = targetsFor(listing, afterImports);
 
   if (dryRun) {
     const importIds = new Set(plan.imports.map((i) => i.docId));
     report.removed = toRemove.length;
-    report.renamed = planRenames(listing, afterImports).filter(
+    report.renamed = planDocPatches(listing, afterImports).filter(
       (patch) => !importIds.has(patch.docId),
     ).length;
     return report;
@@ -160,7 +160,7 @@ export async function runPhotoSync(deps: SyncDeps): Promise<SyncReport> {
       report.remaining++;
       return;
     }
-    const label = labels.get(planned.docId)?.label;
+    const label = targets.get(planned.docId)?.label;
     const outcome = await importOne(deps, planned, label, now);
     const event = report.events[planned.folder.name];
     if (outcome === "imported") {
@@ -177,7 +177,7 @@ export async function runPhotoSync(deps: SyncDeps): Promise<SyncReport> {
   // 5. Numbers, titles, events and moves, from what is in the gallery now.
   try {
     const current = await store.listSyncedDocs();
-    const patches = planRenames(listing, current);
+    const patches = planDocPatches(listing, current);
     await store.applyPatches(patches);
     report.renamed = patches.length;
   } catch (error) {
