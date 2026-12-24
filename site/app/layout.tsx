@@ -5,6 +5,9 @@ import { Footer } from "@/components/footer";
 import { Big_Shoulders, Inter } from "next/font/google";
 import { cn } from "@/lib/utils";
 
+const DESCRIPTION =
+  "Overmountain Brewers is a homebrew club in Abingdon, Virginia. We make beer, wine, mead and cider, and we teach each other how.";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://overmountainbrewers.com"),
   alternates: {
@@ -13,8 +16,15 @@ export const metadata: Metadata = {
       "en-US": "/en-US",
     },
   },
-  title: "Overmountain Brewers",
-  description: "Abingdon Virginia's brew club",
+  title: "Overmountain Brewers | Homebrew club in Abingdon, Virginia",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: "Overmountain Brewers",
+    title: "Overmountain Brewers | Homebrew club in Abingdon, Virginia",
+    description: DESCRIPTION,
+    locale: "en_US",
+  },
 };
 
 // Text: Inter, as the variable the Tailwind `font-sans` stack reads.

@@ -16,18 +16,20 @@ interface PageHeaderProps {
  */
 export function PageHeader({ title, intro }: PageHeaderProps) {
   return (
-    <header className="relative isolate overflow-hidden">
-      <Ridges
-        from="copper"
-        className="absolute inset-x-0 bottom-0 -z-10 h-24 md:h-32"
-      />
-      <div className={cn(containerStyle, "pb-28 pt-12 md:pb-36 md:pt-20")}>
+    <header>
+      <div className={cn(containerStyle, "pt-12 md:pt-20")}>
         <H1 className="mb-0">{title}</H1>
         {intro && (
           <div className="mt-4 max-w-2xl text-lg text-muted-foreground md:text-xl">
             {intro}
           </div>
         )}
+      </div>
+      {/* At least 16vw tall: the svg fills its box by cropping the top, and
+          the copper ridge's crest sits 251 of the art's 1600 units above its
+          foot, so a shorter box would cut it flat. */}
+      <div className="relative mt-4 h-[max(6rem,16vw)]">
+        <Ridges from="copper" className="absolute inset-0" />
       </div>
     </header>
   );

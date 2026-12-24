@@ -1,11 +1,9 @@
 import { Metadata } from "next";
 import { getResources } from "@/lib/sanity/sanity.endpoints";
-import { cardStyle } from "@/components/card";
-import { H1, H2, P } from "@/components/typography";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { Divider } from "@/components/divider";
-import Main from "@/components/main";
+import { PageHeader } from "@/components/page_header";
+import { RowList } from "@/components/row_list";
+import { Section } from "@/components/section";
+import { H2, P } from "@/components/typography";
 
 export const metadata: Metadata = {
   title: {
@@ -17,46 +15,42 @@ export const metadata: Metadata = {
 export default async function Page() {
   const maybeResources = await getResources();
 
-  if (maybeResources === undefined) {
-    return <P>We don&apos;t have any resources available!</P>;
-  }
-
-  const { links, resources } = maybeResources;
-
   return (
-    <Main>
-      <H1>Links</H1>
-      <section id="links">
-        <ul className="[&>li+li]:mt-4 [&>li+li]:mb-0 md:[&>li+li]:mt-8">
-          {links.map((link) => (
-            <li key={link._id} className={cardStyle}>
-              <H2>{link.name}</H2>
-              {/* Wrapping classes go on Button, not Link: Slot concatenates
-                  the two class lists without tailwind-merge, so Tailwind 4's
-                  utility order let the button's whitespace-nowrap win and long
-                  URLs overflowed the page on mobile. */}
-              <Button asChild className="whitespace-break-spaces break-all">
-                <Link href={link.url}>{link.url}</Link>
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <Divider />
-      <H1>Resources</H1>
-      <section id="downloads">
-        <ul className="[&>li+li]:mt-4 [&>li+li]:mb-0 md:[&>li+li]:mt-8">
-          {resources.map((resource) => (
-            <li key={resource._id} className={cardStyle}>
-              <H2>{resource.name}</H2>
-              <P>{resource.description}</P>
-              <Button asChild className="mt-4 md:mt-8">
-                <Link href={`${resource.fileUrl}?dl=`}>Download</Link>
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </Main>
+    <main>
+      <PageHeader
+        title="Resources"
+        intro="The links and guides the club keeps for its members."
+      />
+      {maybeResources === undefined ? (
+        <Section className="pt-0 md:pt-0">
+          <P>We don&apos;t have any resources available!</P>
+        </Section>
+      ) : (
+        <>
+          <Section labelledBy="links-title" className="pt-0 md:pt-0">
+            <H2 id="links-title">Links</H2>
+            <RowList
+              className="mt-8"
+              rows={maybeResources.links.map((link) => ({
+                href: link.url,
+                title: link.name,
+                description: link.url,
+              }))}
+            />
+          </Section>
+          <Section labelledBy="downloads-title" className="pt-0 md:pt-0">
+            <H2 id="downloads-title">Downloads</H2>
+            <RowList
+              className="mt-8"
+              rows={maybeResources.resources.map((resource) => ({
+                href: `${resource.fileUrl}?dl=`,
+                title: resource.name ?? "Download",
+                description: resource.description,
+              }))}
+            />
+          </Section>
+        </>
+      )}
+    </main>
   );
 }

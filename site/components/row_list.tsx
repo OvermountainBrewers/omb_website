@@ -6,7 +6,7 @@ export interface Row {
   href: string;
   title: string;
   /** One plain line about where the row leads. */
-  description: string;
+  description?: string;
 }
 
 interface RowListProps {
@@ -34,9 +34,12 @@ export function RowList({ rows, className }: RowListProps) {
               aria-hidden="true"
               className="size-5 text-primary transition-transform motion-safe:group-hover:translate-x-1 md:order-last"
             />
-            <span className="col-span-2 text-muted-foreground md:col-span-1">
-              {row.description}
-            </span>
+            {row.description && (
+              // overflow-wrap: anywhere, so a long URL wraps on a phone.
+              <span className="col-span-2 text-muted-foreground [overflow-wrap:anywhere] md:col-span-1">
+                {row.description}
+              </span>
+            )}
           </Link>
         </li>
       ))}
