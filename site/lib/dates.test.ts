@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatEasternDate, formatEasternDateTime } from "./dates.ts";
+import {
+  formatEasternDate,
+  formatEasternDateTime,
+  formatEasternMonthDay,
+} from "./dates.ts";
 
 test("formats a date in Eastern time, not UTC", () => {
   // 02:00 UTC on the 22nd is still the evening of the 21st in Abingdon.
@@ -18,4 +22,10 @@ test("formats a date and time in Eastern time across daylight saving", () => {
     formatEasternDateTime("2027-07-08T22:30:00.000Z"),
     /^Thursday, July 8, 2027,? (at )?6:30\sPM$/,
   );
+});
+
+test("formats a month and day in Eastern time", () => {
+  // 03:00 UTC on January 1 is still New Year's Eve in Abingdon.
+  assert.equal(formatEasternMonthDay("2025-01-01T03:00:00.000Z"), "December 31");
+  assert.equal(formatEasternMonthDay("2025-04-08T22:30:00.000Z"), "April 8");
 });
