@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/navbar";
-import { Inter as FontSans } from "next/font/google";
+import { Inter } from "next/font/google";
 import { cn } from "@/lib/utils";
-
-const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://overmountainbrewers.com"),
@@ -19,7 +16,8 @@ export const metadata: Metadata = {
   description: "Abingdon Virginia's brew club",
 };
 
-const fontSans = FontSans({
+// Loaded once, as the variable the Tailwind `font-sans` stack reads.
+const fontSans = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
 });
@@ -32,11 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={cn(
-          inter.className,
-          "bg-background font-sans antialiased",
-          fontSans.variable,
-        )}
+        className={cn("bg-background font-sans antialiased", fontSans.variable)}
       >
         <Navbar />
         {children}
