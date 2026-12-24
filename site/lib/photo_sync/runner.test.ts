@@ -215,4 +215,98 @@ describe("runPhotoSync", () => {
     assert.equal(report.alreadyImported, 1);
     assert.equal(converted, 0);
   });
+
+  describe("re-dating", () => {
+    /// An event uploaded in 2024: two photos synced by the old code with
+    /// their upload dates, one an editor re-dated, and one not yet imported.
+    function oldEvent() {
+      const byCamera = image({
+        cameraTime: "2012:03:17 21:00:00",
+        createdTime: "2024-04-27T10:00:00Z",
+      });
+      const byName = image({
+        name: "20120317_190000.jpg",
+        createdTime: "2024-04-27T11:00:00Z",
+      });
+      const edited = image({ createdTime: "2024-04-27T12:00:00Z" });
+      const fresh = image({
+        cameraTime: "2012:03:17 18:00:00",
+        createdTime: "2024-04-27T13:00:00Z",
+      });
+      const event = folder("2012_03_17", [byCamera, byName, edited, fresh]);
+      const docs = [
+        docFor(byCamera, event, 1),
+        docFor(byName, event, 2),
+        docFor(edited, event, 3, { date: "2012-03-17T22:30:00Z" }),
+      ];
+      return { event, docs, fresh };
+    }
+
+    const redated = (camera: number, filename: number) => ({
+      total: camera + filename,
+      camera,
+      filename,
+      upload: 0,
+      folder: 0,
+    });
+
+    it("reports re-dates by source and kept dates on a dry run", async () => {
+      const { event, docs } = oldEvent();
+      const store = fakeStore(docs);
+      const report = await runPhotoSync({
+        reader: fakeReader(listing(event)),
+        store,
+        convert: fakeConvert,
+        rootFolderId: "root",
+        dryRun: true,
+      });
+      assert.deepEqual(store.writes, []);
+      assert.deepEqual(report.redated, redated(1, 1));
+      assert.equal(report.datesKept, 1);
+      assert.equal(report.renamed, 3);
+    });
+
+    it("re-dates and renumbers in one run, then a rerun does nothing", async () => {
+      const { event, docs, fresh } = oldEvent();
+      const store = fakeStore(docs);
+      const reader = fakeReader(listing(event));
+      const run = () =>
+        runPhotoSync({
+          reader,
+          store,
+          convert: fakeConvert,
+          rootFolderId: "root",
+        });
+
+      const report = await run();
+      assert.equal(report.imported, 1);
+      assert.deepEqual(report.redated, redated(1, 1));
+      assert.equal(report.datesKept, 1);
+
+      const byTitle = [...store.docs.values()]
+        .map((d) => [d.title, d.date, d.sourceFileId])
+        .sort();
+      assert.deepEqual(byTitle, [
+        ["2012_03_17 - Photo 1", "2012-03-17T22:00:00.000Z", fresh.id],
+        ["2012_03_17 - Photo 2", "2012-03-17T22:30:00Z", docs[2].sourceFileId],
+        [
+          "2012_03_17 - Photo 3",
+          "2012-03-17T23:00:00.000Z",
+          docs[1].sourceFileId,
+        ],
+        [
+          "2012_03_17 - Photo 4",
+          "2012-03-18T01:00:00.000Z",
+          docs[0].sourceFileId,
+        ],
+      ]);
+
+      store.writes.length = 0;
+      const rerun = await run();
+      assert.equal(rerun.renamed, 0);
+      assert.deepEqual(rerun.redated, redated(0, 0));
+      assert.equal(rerun.datesKept, 1);
+      assert.deepEqual(store.writes, []);
+    });
+  });
 });

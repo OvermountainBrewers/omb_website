@@ -61,6 +61,33 @@ describe("DriveReader.readListing", () => {
     );
   });
 
+  it("asks for the camera's time and passes it on as cameraTime", async () => {
+    const withMetadata: Route = (url) => {
+      if (!url.searchParams.get("q")?.startsWith("'f1' in parents")) return;
+      assert.match(
+        url.searchParams.get("fields")!,
+        /imageMediaMetadata\(time\)/,
+      );
+      return Response.json({
+        files: [
+          {
+            id: "a",
+            name: "a.jpg",
+            imageMediaMetadata: { time: "2012:03:17 14:05:09" },
+          },
+          { id: "b", name: "b.jpg", imageMediaMetadata: {} },
+          { id: "c", name: "c.jpg" },
+        ],
+      });
+    };
+    const { reader } = fakeDrive(rootOk, oneFolder, withMetadata);
+    const [a, b, c] = (await reader.readListing("root1")).folders[0].images;
+    assert.equal(a.cameraTime, "2012:03:17 14:05:09");
+    assert.equal("imageMediaMetadata" in a, false);
+    assert.equal(b.cameraTime, undefined);
+    assert.equal(c.cameraTime, undefined);
+  });
+
   it("asks only for untrashed files", async () => {
     const { reader, requests } = fakeDrive(rootOk, oneFolder, imagePages(1));
     await reader.readListing("root1");

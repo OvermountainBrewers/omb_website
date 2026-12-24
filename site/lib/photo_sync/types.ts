@@ -4,13 +4,20 @@
 /// listing with every synced gallery document and works out what to do from
 /// the difference.
 
+import type { DateSource } from "./date_taken.ts";
+
 /// An image file inside an event folder, with the Drive fields the sync uses.
 export interface DriveImage {
   id: string;
   name: string;
   mimeType: string;
-  /// ISO timestamp. Becomes the gallery document's `date`.
+  /// ISO timestamp of when the file was added to Drive. One candidate for
+  /// when the photo was taken (see `date_taken.ts`), and which of two copies
+  /// is kept.
   createdTime: string;
+  /// Drive's `imageMediaMetadata.time`: the camera's clock when the photo was
+  /// taken, as Drive reports it. Absent when the file carries no EXIF.
+  cameraTime?: string;
   /// Absent for files Drive stores without content (rare for images).
   md5Checksum?: string;
   /// Drive's own rendering of the file, ending in a size suffix like `=s220`.
@@ -47,12 +54,18 @@ export interface PlannedImport {
   docId: string;
   file: DriveImage;
   folder: { id: string; name: string };
+  /// When the photo was taken (ISO), or undefined if nothing says.
+  date: string | undefined;
 }
 
 /// Field changes for one existing gallery document.
 export interface PlannedPatch {
   docId: string;
-  set: Partial<Pick<GalleryDoc, "title" | "alt" | "event" | "sourceFolder">>;
+  set: Partial<
+    Pick<GalleryDoc, "title" | "alt" | "event" | "sourceFolder" | "date">
+  >;
+  /// Where a new `date` in `set` came from. Reported as counts only.
+  dateSource?: DateSource;
 }
 
 /// Per-event numbers, reported by name so the response holds no IDs.

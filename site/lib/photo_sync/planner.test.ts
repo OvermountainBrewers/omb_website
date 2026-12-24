@@ -134,7 +134,7 @@ describe("planSync", () => {
     const plan = planSync(listing(event), docs);
     assert.equal(plan.imports.length, 0);
     assert.equal(plan.removalCandidates.length, 0);
-    assert.deepEqual(planDocPatches(listing(event), docs), []);
+    assert.deepEqual(planDocPatches(listing(event), docs).patches, []);
   });
 });
 
@@ -143,7 +143,7 @@ describe("planDocPatches", () => {
     const early = image({ createdTime: "2026-01-01T10:00:00Z" });
     const late = image({ createdTime: "2026-01-01T12:00:00Z" });
     const event = folder("Picnic", [late, early]);
-    const patches = planDocPatches(listing(event), [
+    const { patches } = planDocPatches(listing(event), [
       docFor(late, event, 1),
       docFor(early, event, 2),
     ]);
@@ -156,7 +156,7 @@ describe("planDocPatches", () => {
   it("keeps a title or alt an editor typed", () => {
     const a = image();
     const event = folder("Picnic", [a]);
-    const patches = planDocPatches(listing(event), [
+    const { patches } = planDocPatches(listing(event), [
       docFor(a, folder("Old Name", [a], event.id), 1, {
         title: "Our first batch of cider",
       }),
@@ -172,7 +172,7 @@ describe("planDocPatches", () => {
   it("follows a renamed folder", () => {
     const a = image();
     const event = folder("Spring Picnic", [a], "f1");
-    const patches = planDocPatches(listing(event), [
+    const { patches } = planDocPatches(listing(event), [
       docFor(a, folder("Picnic", [a], "f1"), 1),
     ]);
     assert.deepEqual(patches[0].set, {
@@ -186,7 +186,7 @@ describe("planDocPatches", () => {
     const a = image();
     const from = folder("A", [], "fa");
     const to = folder("B", [a], "fb");
-    const patches = planDocPatches(listing(from, to), [docFor(a, from, 1)]);
+    const { patches } = planDocPatches(listing(from, to), [docFor(a, from, 1)]);
     assert.deepEqual(patches[0].set, {
       event: "B",
       sourceFolder: "fb",
@@ -199,10 +199,110 @@ describe("planDocPatches", () => {
     const listed = image();
     const unlisted = image();
     const event = folder("A", [listed]);
-    const patches = planDocPatches(listing(event), [
+    const { patches } = planDocPatches(listing(event), [
       docFor(listed, event, 1),
       docFor(unlisted, event, 9),
     ]);
     assert.deepEqual(patches, []);
+  });
+});
+
+describe("re-dating by date taken", () => {
+  // Uploaded in 2024, taken at the event in 2012.
+  const takenLate = () =>
+    image({
+      cameraTime: "2012:03:17 21:00:00",
+      createdTime: "2024-04-27T10:00:00Z",
+    });
+  const takenEarly = () =>
+    image({
+      cameraTime: "2012:03:17 19:00:00",
+      createdTime: "2024-04-27T11:00:00Z",
+    });
+
+  it("replaces an upload date with the date taken, and renumbers from it", () => {
+    const late = takenLate();
+    const early = takenEarly();
+    const event = folder("2012_03_17", [late, early]);
+    const docs = [docFor(late, event, 1), docFor(early, event, 2)];
+
+    const { patches, datesKept } = planDocPatches(listing(event), docs);
+    assert.deepEqual(datesKept, []);
+    assert.deepEqual(
+      patches.sort((a, b) => (a.docId < b.docId ? -1 : 1)),
+      [
+        {
+          docId: `legacy-${late.id}`,
+          set: {
+            title: "2012_03_17 - Photo 2",
+            alt: "2012_03_17 - Photo 2",
+            date: "2012-03-18T01:00:00.000Z",
+          },
+          dateSource: "camera",
+        },
+        {
+          docId: `legacy-${early.id}`,
+          set: {
+            title: "2012_03_17 - Photo 1",
+            alt: "2012_03_17 - Photo 1",
+            date: "2012-03-17T23:00:00.000Z",
+          },
+          dateSource: "camera",
+        },
+      ].sort((a, b) => (a.docId < b.docId ? -1 : 1)),
+    );
+
+    const after = docs.map((doc) => ({
+      ...doc,
+      ...patches.find((p) => p.docId === doc._id)?.set,
+    }));
+    assert.deepEqual(planDocPatches(listing(event), after), {
+      patches: [],
+      datesKept: [],
+    });
+  });
+
+  it("keeps a date an editor set, and counts it", () => {
+    const photo = takenLate();
+    const event = folder("2012_03_17", [photo]);
+    const doc = docFor(photo, event, 1, { date: "2012-03-16T12:00:00Z" });
+    assert.deepEqual(planDocPatches(listing(event), [doc]), {
+      patches: [],
+      datesKept: [doc._id],
+    });
+  });
+
+  it("compares dates as times, not as text", () => {
+    const photo = takenLate();
+    const event = folder("2012_03_17", [photo]);
+    const asStored = docFor(photo, event, 1, { date: "2024-04-27T10:00:00Z" });
+    const { patches } = planDocPatches(listing(event), [asStored]);
+    assert.equal(patches[0].set.date, "2012-03-18T01:00:00.000Z");
+    const taken = { ...asStored, date: "2012-03-18T01:00:00Z" };
+    assert.deepEqual(planDocPatches(listing(event), [taken]).patches, []);
+  });
+
+  it("gives new imports the date taken", () => {
+    const photo = takenLate();
+    const plan = planSync(listing(folder("2012_03_17", [photo])), []);
+    assert.equal(plan.imports[0].date, "2012-03-18T01:00:00.000Z");
+  });
+
+  it("still keeps the earliest-uploaded of two copies", () => {
+    const first = image({
+      md5Checksum: "same",
+      cameraTime: "2012:03:17 21:00:00",
+      createdTime: "2024-04-27T10:00:00Z",
+    });
+    const copy = image({
+      md5Checksum: "same",
+      cameraTime: "2012:03:17 19:00:00",
+      createdTime: "2024-04-27T11:00:00Z",
+    });
+    const plan = planSync(listing(folder("2012_03_17", [copy, first])), []);
+    assert.deepEqual(
+      plan.imports.map((i) => i.file.id),
+      [first.id],
+    );
   });
 });
