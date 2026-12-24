@@ -50,6 +50,14 @@ export const galleryImageType = defineType({
       initialValue: false,
     }),
     defineField({
+      name: 'cover',
+      title: "Use as the event's cover",
+      type: 'boolean',
+      description:
+        "This photo stands for its event on the gallery page. If more than one photo in an event is chosen, the newest is used.",
+      initialValue: false,
+    }),
+    defineField({
       name: 'sourceFolder',
       title: 'Source Folder ID',
       type: 'string',

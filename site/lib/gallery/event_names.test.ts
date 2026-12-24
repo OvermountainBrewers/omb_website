@@ -99,6 +99,34 @@ describe("photoAlt", () => {
 });
 
 describe("eventCover", () => {
+  it("takes the photo chosen as cover over a featured one", () => {
+    const photos = [
+      { _id: "1", featured: true },
+      { _id: "2", cover: true },
+      { _id: "3" },
+    ];
+    assert.equal(eventCover(photos)?._id, "2");
+  });
+
+  it("takes the newest of several chosen covers", () => {
+    const photos = [
+      { _id: "1", cover: true },
+      { _id: "2", featured: true },
+      { _id: "3", cover: true },
+      { _id: "4" },
+    ];
+    assert.equal(eventCover(photos)?._id, "3");
+  });
+
+  it("ignores covers that are switched off", () => {
+    const photos = [
+      { _id: "1", cover: false },
+      { _id: "2", featured: true },
+      { _id: "3", cover: null },
+    ];
+    assert.equal(eventCover(photos)?._id, "2");
+  });
+
   it("takes the first featured photo", () => {
     const photos = [
       { _id: "1" },

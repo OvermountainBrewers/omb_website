@@ -84,12 +84,18 @@ export function photoAlt(
     : photo.alt!.trim();
 }
 
-/// The photo that stands for an event: the first featured one taken, or
-/// failing that the one halfway through. `images` are in the order taken.
+/// The photo that stands for an event: the one an editor chose as its cover
+/// (the newest, if several are), else the first one shown on the homepage,
+/// else the one halfway through. `images` are in the order taken.
 export function eventCover<
-  T extends { _id: string; featured?: boolean | null },
+  T extends {
+    _id: string;
+    cover?: boolean | null;
+    featured?: boolean | null;
+  },
 >(images: readonly T[]): T | undefined {
   return (
+    images.findLast((image) => image.cover) ??
     images.find((image) => image.featured) ??
     images[Math.floor((images.length - 1) / 2)]
   );
