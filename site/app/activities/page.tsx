@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
 import { PageHeader } from "@/components/page_header";
 import { containerStyle } from "@/components/section";
 import { cn } from "@/lib/utils";
 import { getActivityPlan } from "@/lib/sanity/sanity.endpoints";
 import { ComingUp } from "./coming_up";
 import { PastLog } from "./past_log";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "Activities | Overmountain Brewers",
-  },
-  description: "Overmountain Brewers activities",
-};
+export const metadata = pageMetadata({
+  title: "Activities",
+  description:
+    "What's coming up at Overmountain Brewers, and a log of past meetings, events and the beers our members have brewed.",
+  path: "/activities",
+});
 
 export default async function Page() {
   const plan = await getActivityPlan();

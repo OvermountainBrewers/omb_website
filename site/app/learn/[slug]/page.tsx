@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLink } from "@/components/arrow_link";
@@ -11,6 +12,7 @@ import { H2 } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { SanityImage } from "@/components/ui/sanity-image";
 import { DISCORD_INVITE_URL } from "@/lib/club";
+import { pageMetadata } from "@/lib/metadata";
 import {
   getPostBySlug,
   getPostSlugs,
@@ -25,6 +27,19 @@ interface BlogPostPageProps {
   params: Promise<{
     slug: string;
   }>;
+}
+
+export async function generateMetadata({
+  params,
+}: BlogPostPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
+  if (!post) return {};
+  return pageMetadata({
+    title: post.title ?? "Untitled post",
+    description: post.excerpt ?? "A post from the Overmountain Brewers blog.",
+    path: `/learn/${slug}`,
+  });
 }
 
 /// This is the entrypoint for the dynamic route of [slug]

@@ -1,10 +1,10 @@
 import { ImageResponse } from "next/og";
 import { ridgePaint, type GradientStop } from "@/components/ridges/ridge_paint";
 import { RIDGE_VIEW_BOX, ridgePaths } from "@/components/ridges/ridge_paths";
+import { SOCIAL_CARD } from "@/lib/metadata";
 
-export const alt =
-  "Overmountain Brewers: layered ridgelines in beer colours, from pale straw to stout";
-export const size = { width: 1200, height: 630 };
+export const alt = SOCIAL_CARD.alt;
+export const size = { width: SOCIAL_CARD.width, height: SOCIAL_CARD.height };
 export const contentType = "image/png";
 
 /** The page's ground and text colours (app/globals.css). */

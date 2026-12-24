@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/page_header";
@@ -9,13 +8,14 @@ import { DISCORD_INVITE_URL } from "@/lib/club";
 import { formatEasternDate } from "@/lib/dates";
 import { getPosts, type Post } from "@/lib/sanity/sanity.endpoints";
 import { cn } from "@/lib/utils";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "Learn | Overmountain Brewers",
-  },
-  description: "Overmountain Brewers learning resources and blog posts.",
-};
+export const metadata = pageMetadata({
+  title: "Learn",
+  description:
+    "Write-ups from Overmountain Brewers members: how we brew, what we've learned, and what happened at our events.",
+  path: "/learn",
+});
 
 export default async function Page() {
   const [latest, ...earlier] = await getPosts();
