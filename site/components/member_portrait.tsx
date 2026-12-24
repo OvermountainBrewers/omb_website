@@ -73,8 +73,7 @@ export function MemberPortrait({
         backgroundImage: `radial-gradient(120% 90% at 30% 0%, #ffffff2e, transparent 60%), linear-gradient(${background}, ${background})`,
       }}
     >
-      <span className="font-display text-[44cqi] font-extrabold leading-none tracking-[-0.02em]"
-      >
+      <span className="font-display text-[44cqi] font-extrabold leading-none tracking-[-0.02em]">
         {initials}
       </span>
     </div>

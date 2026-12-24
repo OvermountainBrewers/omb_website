@@ -31,8 +31,8 @@ export default async function Page() {
         }
       />
       {officers.length > 0 && (
-        <Section labelledBy="officers-title" className="pt-0 md:pt-0">
-          <H2 id="officers-title" className="max-md:pt-4">Officers</H2>
+        <Section labelledBy="officers-title" className="pt-8 md:pt-0">
+          <H2 id="officers-title">Officers</H2>
           <Officers officers={officers} />
         </Section>
       )}
@@ -43,7 +43,7 @@ export default async function Page() {
         </Section>
       )}
       {officers.length + others.length === 0 && (
-        <Section className="pt-0 md:pt-0">
+        <Section className="pt-8 md:pt-0">
           <P>The member list is being updated. Check back soon.</P>
         </Section>
       )}

@@ -19,7 +19,7 @@ export default async function Page() {
   return (
     <main>
       <PageHeader title="About" />
-      <Section className="pt-0 md:pt-0">
+      <Section className="pt-8 md:pt-0">
         <ReadingLayout footer={<Onward />}>
           {body.length > 0 ? (
             StyledText({ value: body })
