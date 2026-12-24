@@ -85,49 +85,126 @@ const config = {
           foreground: "hsl(var(--card-foreground))",
         },
       },
+      // Rich text from the CMS: posts, meeting minutes, the about page. Every
+      // page renders it through StyledArticle (`prose prose-lg prose-invert`),
+      // so this is the one place its type and colour live. Colours go in
+      // DEFAULT and are repeated for `invert`; sizes go in `lg`, which is the
+      // size StyledArticle always uses and which would override DEFAULT's.
       typography: {
         DEFAULT: {
           css: {
-            container: "max-w-3xl",
-            "--tw-prose-body": "hsl(var(--foreground) / 0.9)",
+            "--tw-prose-body": "hsl(var(--foreground) / 0.88)",
             "--tw-prose-headings": "hsl(var(--foreground))",
-            "--tw-prose-links": "hsl(var(--primary))",
-            "--tw-prose-bold": "hsl(var(--primary))",
-            "--tw-prose-code": "hsl(var(--primary))",
-            "--tw-prose-em": "hsl(var(--foreground) / 0.9)",
+            "--tw-prose-lead": "hsl(var(--foreground) / 0.88)",
+            "--tw-prose-links": "hsl(var(--foreground))",
+            "--tw-prose-bold": "hsl(var(--foreground))",
+            "--tw-prose-counters": "hsl(var(--primary))",
+            "--tw-prose-bullets": "hsl(var(--primary))",
+            "--tw-prose-hr": "hsl(var(--border))",
+            "--tw-prose-quotes": "hsl(var(--foreground))",
+            "--tw-prose-quote-borders": "hsl(var(--primary))",
+            "--tw-prose-captions": "hsl(var(--muted-foreground))",
+            "--tw-prose-code": "hsl(var(--foreground))",
+            "--tw-prose-pre-code": "hsl(var(--foreground))",
+            "--tw-prose-pre-bg": "hsl(var(--card))",
+            "--tw-prose-th-borders": "hsl(var(--border))",
+            "--tw-prose-td-borders": "hsl(var(--border))",
             "h1, h2, h3, h4": {
+              fontFamily: "var(--font-display), ui-sans-serif, system-ui, sans-serif",
+              fontWeight: "700",
+              textWrap: "balance",
               scrollMarginTop: "5rem", // scroll-m-20
-              fontWeight: "bold",
             },
-            h2: { fontSize: "1.875rem" }, // text-3xl
-            h3: { fontSize: "1.5rem" }, // text-2xl
-            p: { lineHeight: "1.75rem" }, // leading-7
-            "li::marker": { color: "hsl(var(--primary))" },
+            "p, li": { textWrap: "pretty" },
+            strong: { fontWeight: "600" },
+            // Links: in the text colour, underlined in orange, so a paragraph
+            // full of them still reads as one paragraph.
             a: {
-              color: "hsl(var(--primary))",
-              "&:hover": { color: "hsl(var(--primary) / 0.8)" },
+              fontWeight: "500",
+              textDecorationLine: "underline",
+              textDecorationColor: "hsl(var(--primary) / 0.7)",
+              textDecorationThickness: "1px",
+              textUnderlineOffset: "0.2em",
+              overflowWrap: "anywhere",
+              transitionProperty: "text-decoration-color, color",
+              transitionDuration: "150ms",
+              "&:hover": {
+                color: "hsl(var(--primary))",
+                textDecorationColor: "hsl(var(--primary))",
+              },
             },
-            blockquote: { borderLeftColor: "hsl(var(--primary))" },
-            img: { borderRadius: "var(--radius)" },
-            pre: {
-              backgroundColor: "hsl(var(--muted))",
-              border: "1px solid hsl(var(--border))",
+            // A pull quote: larger, upright, no added quotation marks (the
+            // writer's own are kept), behind an orange rule.
+            blockquote: {
+              fontStyle: "normal",
+              fontWeight: "400",
+              borderInlineStartWidth: "2px",
             },
-            table: { borderCollapse: "collapse" },
-            "th, td": {
-              border: "1px solid hsl(var(--muted-foreground) / 0.2)",
+            "blockquote p:first-of-type::before": { content: "none" },
+            "blockquote p:last-of-type::after": { content: "none" },
+            figcaption: { textAlign: "left" },
+            img: { borderRadius: "calc(var(--radius) - 4px)" },
+            code: {
+              fontWeight: "500",
+              backgroundColor: "hsl(var(--secondary))",
+              borderRadius: "calc(var(--radius) - 2px)",
+              padding: "0.15em 0.35em",
             },
+            "code::before": { content: "none" },
+            "code::after": { content: "none" },
+            pre: { border: "1px solid hsl(var(--border))" },
+            "pre code": { backgroundColor: "transparent", padding: "0" },
           },
         },
-        // Dark mode
+        lg: {
+          css: {
+            // About 68 characters of Inter at 18px.
+            maxWidth: "68ch",
+            lineHeight: "1.75",
+            h1: { fontSize: "3rem", lineHeight: "1", marginBottom: "0.6em" },
+            h2: {
+              fontSize: "2.25rem",
+              lineHeight: "1.05",
+              marginTop: "1.9em",
+              marginBottom: "0.55em",
+            },
+            h3: {
+              fontSize: "1.625rem",
+              lineHeight: "1.15",
+              marginTop: "1.7em",
+              marginBottom: "0.45em",
+            },
+            h4: { fontSize: "1.25rem", lineHeight: "1.2" },
+            blockquote: {
+              fontSize: "1.375rem",
+              lineHeight: "1.5",
+              marginTop: "1.8em",
+              marginBottom: "1.8em",
+              paddingInlineStart: "1.25em",
+            },
+            "li::marker": { fontWeight: "600" },
+            figure: { marginTop: "2.25em", marginBottom: "2.25em" },
+            figcaption: { fontSize: "0.875rem", marginTop: "0.85em" },
+          },
+        },
         invert: {
           css: {
-            "--tw-prose-invert-body": "hsl(var(--foreground) / 0.9)",
+            "--tw-prose-invert-body": "hsl(var(--foreground) / 0.88)",
             "--tw-prose-invert-headings": "hsl(var(--foreground))",
-            "--tw-prose-invert-links": "hsl(var(--primary))",
-            "--tw-prose-invert-bold": "hsl(var(--primary))",
-            "--tw-prose-invert-code": "hsl(var(--primary))",
-            "--tw-prose-invert-em": "hsl(var(--foreground) / 0.9)",
+            "--tw-prose-invert-lead": "hsl(var(--foreground) / 0.88)",
+            "--tw-prose-invert-links": "hsl(var(--foreground))",
+            "--tw-prose-invert-bold": "hsl(var(--foreground))",
+            "--tw-prose-invert-counters": "hsl(var(--primary))",
+            "--tw-prose-invert-bullets": "hsl(var(--primary))",
+            "--tw-prose-invert-hr": "hsl(var(--border))",
+            "--tw-prose-invert-quotes": "hsl(var(--foreground))",
+            "--tw-prose-invert-quote-borders": "hsl(var(--primary))",
+            "--tw-prose-invert-captions": "hsl(var(--muted-foreground))",
+            "--tw-prose-invert-code": "hsl(var(--foreground))",
+            "--tw-prose-invert-pre-code": "hsl(var(--foreground))",
+            "--tw-prose-invert-pre-bg": "hsl(var(--card))",
+            "--tw-prose-invert-th-borders": "hsl(var(--border))",
+            "--tw-prose-invert-td-borders": "hsl(var(--border))",
           },
         },
       },
