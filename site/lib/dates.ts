@@ -39,3 +39,14 @@ export function formatEasternDateTime(iso: string | null | undefined): string {
   const time = instant(iso);
   return Number.isNaN(time) ? "" : dateTimeFormat.format(time);
 }
+
+const monthDayFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: CLUB_TIME_ZONE,
+  month: "long",
+  day: "numeric",
+});
+
+/// "April 8": for lists already grouped under their year.
+export function formatEasternMonthDay(iso: string): string {
+  return monthDayFormat.format(new Date(iso));
+}
