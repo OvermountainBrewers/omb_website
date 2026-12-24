@@ -1,7 +1,7 @@
 import { ArrowLink } from "@/components/arrow_link";
 import { Section } from "@/components/section";
+import { StandingSchedule } from "@/components/standing_schedule";
 import { H2, H3 } from "@/components/typography";
-import { MEETING_SCHEDULE } from "@/lib/club";
 import { formatEasternDateTime } from "@/lib/dates";
 import type { SanityEvent } from "@/lib/sanity/sanity.types";
 
@@ -32,7 +32,11 @@ export function Meetings({ nextEvent }: { nextEvent?: SanityEvent }) {
       <div className="grid gap-14 lg:grid-cols-[5fr_6fr] lg:gap-20">
         <div>
           <H2 id="meetings-title">Come to a meeting</H2>
-          {nextEvent ? <NextEvent event={nextEvent} /> : <StandingRule />}
+          {nextEvent ? (
+            <NextEvent event={nextEvent} />
+          ) : (
+            <StandingSchedule className="mt-8" />
+          )}
           <p className="mt-10 max-w-md border-l-2 border-primary pl-5 text-lg text-foreground/85">
             New to brewing? Come anyway. Every skill level is welcome.
           </p>
@@ -58,19 +62,6 @@ export function Meetings({ nextEvent }: { nextEvent?: SanityEvent }) {
         </ol>
       </div>
     </Section>
-  );
-}
-
-function StandingRule() {
-  return (
-    <div className="mt-8">
-      <p className="text-balance font-display text-3xl font-semibold leading-tight text-foreground md:text-4xl">
-        {MEETING_SCHEDULE.when}.
-      </p>
-      <p className="mt-3 max-w-md text-lg text-muted-foreground">
-        {MEETING_SCHEDULE.where}.
-      </p>
-    </div>
   );
 }
 

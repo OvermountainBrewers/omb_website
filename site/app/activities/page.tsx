@@ -1,10 +1,10 @@
-import { Metadata } from "next";
-import { getActivities } from "@/lib/sanity/sanity.endpoints";
-import { SanityBrew, SanityEvent } from "@/lib/sanity/sanity.types";
-import Main from "@/components/main";
-import { ActivityFilter } from "@/app/activities/ActivityFilter";
-import { Activities } from "@/app/activities/Activities";
-import { P } from "@/components/typography";
+import type { Metadata } from "next";
+import { PageHeader } from "@/components/page_header";
+import { containerStyle } from "@/components/section";
+import { cn } from "@/lib/utils";
+import { getActivityPlan } from "@/lib/sanity/sanity.endpoints";
+import { ComingUp } from "./coming_up";
+import { PastLog } from "./past_log";
 
 export const metadata: Metadata = {
   title: {
@@ -14,73 +14,23 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const maybeActivities = await getActivities();
-
-  if (maybeActivities === undefined) {
-    return <P>We don&apos;t have any upcoming events!</P>;
-  }
-
-  const { brews, events } = maybeActivities;
-
-  // add all the brews and events to a map where the key is their event date or brew end date
-  // it's okay if the map has duplicate keys
-  const dateToActivity = new Map();
-  brews &&
-    brews.forEach((brew: SanityBrew) => {
-      dateToActivity.set(brew.brewDates.endDate, brew);
-    });
-  events &&
-    events.forEach((event: SanityEvent) => {
-      dateToActivity.set(event.date, event);
-    });
-
-  // then sort the map by the key
-  const sortedDateToActivity = new Map(
-    Array.from(dateToActivity).sort(([a], [b]) => a.localeCompare(b)),
-  );
-
-  // then flatten the map into an array
-  const sortedActivities = Array.from(sortedDateToActivity.values());
-
-  // split the activities into upcoming and past
-  const upcomingActivities = sortedActivities.filter((activity) => {
-    if (activity._type == "event") {
-      const event = activity as SanityEvent;
-      return event.date ? new Date(event.date) >= new Date() : false;
-    }
-    if (activity._type == "brew") {
-      const brew = activity as SanityBrew;
-      return new Date(brew.brewDates.endDate) >= new Date();
-    }
-    return false;
-  });
-  const pastActivities = sortedActivities
-    .filter((activity) => {
-      if (activity._type == "event") {
-        const event = activity as SanityEvent;
-        return event.date ? new Date(event.date) < new Date() : false;
-      }
-      if (activity._type == "brew") {
-        const brew = activity as SanityBrew;
-        return new Date(brew.brewDates.endDate) < new Date();
-      }
-      return false;
-    })
-    .reverse();
-
-  // filter the sorted activities for events and get the first one
-  const nextEvent = upcomingActivities.find(
-    (activity) => activity._type == "event",
-  ) as SanityEvent;
+  const plan = await getActivityPlan();
 
   return (
-    <Main>
-      <ActivityFilter className="flex justify-end my-4" />
-      <Activities
-        nextEvent={nextEvent}
-        upcomingActivities={upcomingActivities}
-        pastActivities={pastActivities}
+    <main>
+      <PageHeader
+        title="Activities"
+        intro="What's coming up at the club, and a log of what we've done: meetings, events and the beers members have brewed."
       />
-    </Main>
+      <div
+        className={cn(
+          containerStyle,
+          "space-y-24 pb-24 pt-8 md:space-y-32 md:pb-32 md:pt-12",
+        )}
+      >
+        <ComingUp plan={plan} />
+        <PastLog past={plan.past} />
+      </div>
+    </main>
   );
 }

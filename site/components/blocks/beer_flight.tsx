@@ -65,8 +65,8 @@ function Glass({ color, empty }: { color: SanityBeerColor; empty: boolean }) {
       )}
       <path
         d={glassPath}
-        fill={empty ? "rgb(148 163 184 / 0.08)" : "none"}
-        stroke="rgb(203 213 225 / 0.7)"
+        fill={empty ? "rgb(245 238 229 / 0.06)" : "none"}
+        stroke="rgb(245 238 229 / 0.6)"
         strokeWidth="2"
         strokeDasharray={empty ? "5 4" : undefined}
         strokeLinejoin="round"
@@ -91,15 +91,13 @@ function BeerItem({ beer, index }: { beer: SanityBeer; index: number }) {
       <Glass color={color} empty={upNext} />
       <div className="flex min-w-0 max-w-full flex-col items-center gap-1">
         {upNext && (
-          <span className="rounded-full border border-paleBlue/60 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-paleBlue">
-            Up next
-          </span>
+          <span className="text-sm font-semibold text-beer-gold">Up next</span>
         )}
         <p className="max-w-full font-semibold leading-snug break-words text-foreground">
           {name}
         </p>
         {beer.note?.trim() && (
-          <p className="max-w-full text-sm leading-snug break-words text-slate-400">
+          <p className="max-w-full text-sm leading-snug break-words text-muted-foreground">
             {beer.note}
           </p>
         )}

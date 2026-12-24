@@ -3,7 +3,7 @@ import { ArrowLink } from "@/components/arrow_link";
 import { Section } from "@/components/section";
 import { SanityImage } from "@/components/ui/sanity-image";
 import { H2, h3Style } from "@/components/typography";
-import { formatEasternDate } from "@/lib/dates";
+import { PostByline } from "@/components/post_byline";
 import type { Post } from "@/lib/sanity/sanity.endpoints";
 import { cn } from "@/lib/utils";
 
@@ -72,19 +72,5 @@ export function LatestPosts({ posts }: { posts: Post[] }) {
         </div>
       )}
     </Section>
-  );
-}
-
-function PostByline({ post, className }: { post: Post; className?: string }) {
-  const parts = [
-    post.author?.name,
-    post.date && formatEasternDate(post.date),
-  ].filter(Boolean);
-  if (!parts.length) return null;
-
-  return (
-    <span className={cn("block text-sm text-muted-foreground", className)}>
-      {parts.join(" · ")}
-    </span>
   );
 }
